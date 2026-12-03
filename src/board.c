@@ -3,6 +3,7 @@
    Created By Mark Stronks, Stronkie Soft (c) 2026 */
 #include "game.h"
 #include "gfx.h"
+#include "boardgfx.h"
 
 #define R0 {0,0,0,0,0,0}
 const Square board[40] = {
@@ -65,141 +66,46 @@ void square_rect(int sq, int *x, int *y, int *w, int *h) {
 
 static int side(int sq) { return sq < 10 ? 0 : sq < 20 ? 1 : sq < 30 ? 2 : 3; }  /* bottom, left, top, right */
 
-static void icon_station(int cx, int cy) {
-    fill_rect(cx - 5, cy - 3, 10, 5, C_BLACK);
-    fill_rect(cx - 4, cy - 2, 3, 2, C_LBLUE);
-    fill_rect(cx + 1, cy - 2, 3, 2, C_LBLUE);
-    fill_rect(cx - 6, cy + 3, 12, 1, C_GREY);
-    put_pixel(cx - 3, cy + 2, C_WHITE); put_pixel(cx + 2, cy + 2, C_WHITE);
+static void house(int x, int y) {          /* 5x6 red house with a roof */
+    fill_rect(x + 1, y + 2, 5, 4, 0);
+    fill_rect(x + 2, y + 3, 3, 2, 23);
+    put_pixel(x + 3, y, 0); fill_rect(x + 2, y + 1, 3, 1, 0); fill_rect(x + 1, y + 2, 5, 1, 21);
+    put_pixel(x + 3, y + 1, 21);
 }
-static void icon_bolt(int cx, int cy) {
-    static const char *b[] = { "...###", "..###.", ".###..", "######", "..###.", ".###..", ".##...", "##...." };
-    int r, c;
-    for (r = 0; r < 8; r++) for (c = 0; c < 6; c++) if (b[r][c] == '#') put_pixel(cx - 3 + c, cy - 4 + r, C_YELLOW);
-    for (r = 0; r < 8; r++) for (c = 0; c < 6; c++) if (b[r][c] == '#' && (c == 5 || b[r][c + 1] != '#')) put_pixel(cx - 2 + c, cy - 4 + r, C_BLACK);
-}
-static void icon_drop(int cx, int cy) {
-    static const char *b[] = { "..#..", "..#..", ".###.", ".###.", "#####", "#####", "#####", ".###." };
-    int r, c;
-    for (r = 0; r < 8; r++) for (c = 0; c < 5; c++) if (b[r][c] == '#') put_pixel(cx - 2 + c, cy - 4 + r, C_PBLUE);
-    put_pixel(cx - 1, cy + 1, C_WHITE);
-}
-static void icon_chest(int cx, int cy) {
-    fill_rect(cx - 6, cy - 3, 12, 8, C_BLACK);
-    fill_rect(cx - 5, cy - 2, 10, 3, C_WOOD);
-    fill_rect(cx - 5, cy + 1, 10, 3, C_GOLD);
-    fill_rect(cx - 1, cy, 2, 3, C_BLACK);
+static void hotel(int x, int y, int vert) {
+    if (!vert) { fill_rect(x, y, 13, 6, 0); fill_rect(x + 1, y + 1, 11, 4, 10); fill_rect(x + 1, y + 1, 11, 1, 30); put_pixel(x + 3, y + 3, 18); put_pixel(x + 6, y + 3, 18); put_pixel(x + 9, y + 3, 18); }
+    else { fill_rect(x, y, 6, 13, 0); fill_rect(x + 1, y + 1, 4, 11, 10); fill_rect(x + 1, y + 1, 1, 11, 30); put_pixel(x + 3, y + 3, 18); put_pixel(x + 3, y + 6, 18); put_pixel(x + 3, y + 9, 18); }
 }
 
 void draw_square(int sq) {
     const Square *s = &board[sq];
-    int x, y, w, h, sd = side(sq), g = s->group;
-    int tx, ty, cx, cy, i;
-    char buf[8];
+    int x, y, w, h, sd = side(sq), cx, cy, i;
     square_rect(sq, &x, &y, &w, &h);
-    fill_rect(x, y, w, h, C_MINT);
-    frame_rect(x, y, w, h, C_BLACK);
+    copy_img(board_img, 256, 256, x, y, x, y, w, h);
     cx = x + w / 2; cy = y + h / 2;
-    if (s->type == SQ_GO) {
-        draw_mini_c(cx, y + 4, "START", C_BLACK);
-        draw_text(x + 9, y + 12, "GO", C_RED, -1);
-        draw_text(x + 8, y + 12, "GO", C_RED, -1);
-        draw_mini_c(cx, y + 24, "+200", C_BLACK);
-        fill_rect(x + 5, y + 31, 24, 1, C_RED);
-        put_pixel(x + 6, y + 30, C_RED); put_pixel(x + 6, y + 32, C_RED);
-        return;
-    }
-    if (s->type == SQ_JAIL) {
-        fill_rect(x + 11, y + 1, 22, 22, C_ORANGE);
-        frame_rect(x + 11, y + 1, 22, 22, C_BLACK);
-        draw_mini_c(x + 22, y + 4, "GHOST", C_BLACK);
-        draw_mini_c(x + 22, y + 10, "TRAP", C_BLACK);
-        for (i = 0; i < 4; i++) fill_rect(x + 14 + i * 5, y + 16, 1, 7, C_BLACK);
-        draw_mini(x + 3, y + 26, "VISIT", C_BLACK);
-        draw_mini(x + 2, y + 5, "J", C_BLACK); draw_mini(x + 2, y + 11, "U", C_BLACK);
-        draw_mini(x + 2, y + 17, "S", C_BLACK);
-        return;
-    }
-    if (s->type == SQ_FREE) {
-        draw_mini_c(cx, y + 3, "FREE", C_BLACK);
-        fill_rect(cx - 6, y + 10, 12, 12, C_PBLUE);
-        frame_rect(cx - 6, y + 10, 12, 12, C_BLACK);
-        draw_char(cx - 3, y + 12, 'P', C_WHITE, -1);
-        draw_mini_c(cx, y + 25, "PARK", C_BLACK);
-        return;
-    }
-    if (s->type == SQ_GOTOJAIL) {
-        draw_mini_c(cx, y + 3, "BUSTED", C_RED);
-        draw_token_icon(cx - 6, y + 10, 3, C_WHITE);
-        draw_mini_c(cx, y + 26, "TO JAIL", C_BLACK);
-        return;
-    }
-    /* colour band on the inner side */
-    if (s->type == SQ_PROP) {
-        int c = group_col[g];
-        if (sd == 0) fill_rect(x + 1, y + 1, w - 2, 7, c), fill_rect(x + 1, y + 8, w - 2, 1, C_BLACK);
-        else if (sd == 1) fill_rect(x + w - 8, y + 1, 7, h - 2, c), fill_rect(x + w - 9, y + 1, 1, h - 2, C_BLACK);
-        else if (sd == 2) fill_rect(x + 1, y + h - 8, w - 2, 7, c), fill_rect(x + 1, y + h - 9, w - 2, 1, C_BLACK);
-        else fill_rect(x + 1, y + 1, 7, h - 2, c), fill_rect(x + 8, y + 1, 1, h - 2, C_BLACK);
-    }
-    /* text area */
-    if (sd == 0) { tx = cx; ty = y + 10; }
-    else if (sd == 2) { tx = cx; ty = y + 3; }
-    else if (sd == 1) { tx = x + 13; ty = y + 2; }
-    else { tx = x + 21; ty = y + 2; }
-    buf[0] = 0;
-    if (s->type == SQ_PROP || s->type == SQ_STATION || s->type == SQ_UTIL || s->type == SQ_TAX)
-        sfmt(buf, "%d", s->price);
-    if (s->type == SQ_CHANCE) {
-        int c = sq == 7 ? C_PBLUE : sq == 22 ? C_RED : C_ORANGE;
-        if (sd == 0 || sd == 2) {
-            draw_text(cx - 3, cy - 6, "?", C_BLACK, -1);
-            draw_text(cx - 4, cy - 7, "?", c, -1);
-            draw_mini_c(cx, sd == 0 ? y + 26 : y + 3, "CHNC", C_BLACK);
-        } else {
-            draw_text(cx - 3, cy - 3, "?", C_BLACK, -1);
-            draw_text(cx - 4, cy - 4, "?", c, -1);
-        }
-        return;
-    }
-    if (s->type == SQ_CHEST) {
-        if (sd == 0 || sd == 2) {
-            icon_chest(cx, cy);
-            draw_mini_c(cx, sd == 0 ? y + 26 : y + 3, "CHST", C_BLACK);
-        } else { icon_chest(cx, cy - 1); }
-        return;
-    }
-    if (sd == 0 || sd == 2) {
-        draw_mini_c(tx, ty, s->l1, C_BLACK);
-        draw_mini_c(tx, ty + 6, s->l2, C_BLACK);
-        if (s->type == SQ_STATION) icon_station(cx, ty + 15);
-        else if (s->type == SQ_UTIL) { if (sq == 12) icon_bolt(cx, ty + 15); else icon_drop(cx, ty + 15); }
-        draw_mini_c(tx, sd == 0 ? y + 25 : y + 21, buf, C_BLACK);
-    } else {
-        draw_mini_c(tx, ty, s->l1, C_BLACK);
-        draw_mini_c(tx, ty + 6, s->l2, C_BLACK);
-        draw_mini_c(tx, ty + 12, buf, C_BLACK);
-        if (s->type == SQ_STATION) icon_station(sd == 1 ? x + 27 : x + 6, cy);
-        else if (s->type == SQ_UTIL) { if (sq == 12) icon_bolt(x + 28, cy); else icon_drop(x + 6, cy); }
-    }
-    /* owner, houses */
     if (G.owner[sq] >= 0) {
-        int pc = player_col[G.owner[sq]], mx, my, mw, mh;
-        if (sd == 0) { mx = cx - 4; my = y + h - 4; mw = 8; mh = 3; }
-        else if (sd == 2) { mx = cx - 4; my = y + 1; mw = 8; mh = 3; }
-        else if (sd == 1) { mx = x + 1; my = cy - 4; mw = 3; mh = 8; }
-        else { mx = x + w - 4; my = cy - 4; mw = 3; mh = 8; }
-        fill_rect(mx - 1, my - 1, mw + 2, mh + 2, C_BLACK);
-        fill_rect(mx, my, mw, mh, G.mortg[sq] ? C_GREY : pc);
-        if (G.mortg[sq]) { put_pixel(mx + mw / 2, my + mh / 2, pc); }
+        int pc = player_col[G.owner[sq]], mx, my;
+        /* owner: a little coin in the player colour on the outer edge */
+        if (sd == 0) { mx = cx - 3; my = y + h - 6; }
+        else if (sd == 2) { mx = cx - 3; my = y + 1; }
+        else if (sd == 1) { mx = x + 1; my = y; }
+        else { mx = x + w - 7; my = y; }
+        if (sd == 1 || sd == 3) { fill_rect(mx, my + 1, 6, 5, 0); fill_rect(mx + 1, my + 2, 4, 3, G.mortg[sq] ? 3 : pc); }
+        else { fill_rect(mx + 1, my, 4, 6, 0); fill_rect(mx, my + 1, 6, 4, 0); fill_rect(mx + 1, my + 1, 4, 4, G.mortg[sq] ? 3 : pc); }
+        put_pixel(mx + 2, my + 1, G.mortg[sq] ? 1 : 18);
+        if (G.mortg[sq]) { put_pixel(mx + 2, my + 3, 0); put_pixel(mx + 3, my + 2, 0); }
         if (s->type == SQ_PROP && G.houses[sq]) {
             int n = G.houses[sq];
             if (n == 5) {
-                if (sd == 0 || sd == 2) { int yy = sd == 0 ? y + 2 : y + h - 7; fill_rect(cx - 6, yy, 12, 5, C_BLACK); fill_rect(cx - 5, yy + 1, 10, 3, C_GREEN); }
-                else { int xx = sd == 1 ? x + w - 7 : x + 2; fill_rect(xx, cy - 6, 5, 12, C_BLACK); fill_rect(xx + 1, cy - 5, 3, 10, C_GREEN); }
+                if (sd == 0) hotel(cx - 6, y + 1, 0);
+                else if (sd == 2) hotel(cx - 6, y + h - 7, 0);
+                else if (sd == 1) hotel(x + w - 7, cy - 6, 1);
+                else hotel(x + 1, cy - 6, 1);
             } else for (i = 0; i < n; i++) {
-                if (sd == 0 || sd == 2) { int yy = sd == 0 ? y + 2 : y + h - 7; fill_rect(x + 1 + i * 5 - (i > 1), yy, 5, 5, C_BLACK); fill_rect(x + 2 + i * 5 - (i > 1), yy + 1, 3, 3, C_RED); }
-                else { int xx = sd == 1 ? x + w - 7 : x + 2; fill_rect(xx, y + 1 + i * 5 - (i > 1), 5, 5, C_BLACK); fill_rect(xx + 1, y + 2 + i * 5 - (i > 1), 3, 3, C_RED); }
+                if (sd == 0) house(x + 1 + i * 4 + (i > 1), y + 1);
+                else if (sd == 2) house(x + 1 + i * 4 + (i > 1), y + h - 8);
+                else if (sd == 1) house(x + w - 8, y + 1 + i * 4 + (i > 1) - 1);
+                else house(x + 1, y + 1 + i * 4 + (i > 1) - 1);
             }
         }
     }
@@ -207,10 +113,8 @@ void draw_square(int sq) {
 
 void draw_board(void) {
     int i;
-    fill_rect(0, 0, 256, 256, C_WOOD);
-    fill_rect(CORNER - 1, BY + CORNER - 1, CWID + 2, CWID + 2, C_BLACK);
-    for (i = 0; i < 40; i++) draw_square(i);
-    centre_clear();
+    copy_img(board_img, 256, 256, 0, 0, 0, 0, 256, 256);
+    for (i = 0; i < 40; i++) if (G.owner[i] >= 0) draw_square(i);
 }
 
 /* ---------------- side panel ---------------- */
@@ -218,20 +122,21 @@ void draw_player_box(int p) {
     int y = BY + p * 54, x = PANEL_X;
     Player *pl = &G.pl[p];
     char b[16];
-    fill_rect(x, y, 64, 52, C_SLATE);
-    if (pl->type == PT_NONE) { frame_rect(x, y, 64, 52, C_BLACK); return; }
-    frame_rect(x, y, 64, 52, p == G.cur && in_game ? C_GOLD : C_BLACK);
-    if (p == G.cur && in_game) frame_rect(x + 1, y + 1, 62, 50, C_GOLD);
-    fill_rect(x + 3, y + 3, 18, 16, player_col[p]);
-    fill_rect(x + 4, y + 4, 16, 14, C_SLATE);
+    fill_rect(x, y, 64, 52, C_BLACK);
+    if (pl->type == PT_NONE) { dither_rect(x + 1, y + 1, 62, 50, C_DSLATE, C_SLATE); return; }
+    bevel(x + 1, y + 1, 62, 50, C_SLATE, 3, C_DSLATE);
+    if (p == G.cur && in_game) { frame_rect(x, y, 64, 52, C_GOLD); frame_rect(x + 1, y + 1, 62, 50, 19); }
+    fill_rect(x + 3, y + 3, 18, 16, C_BLACK);
+    bevel(x + 4, y + 4, 16, 14, C_DSLATE, player_col[p], C_BLACK);
     draw_token_icon(x + 5, y + 4, pl->token, player_col[p]);
     draw_text(x + 24, y + 3, player_name[p], C_WHITE, -1);
     draw_mini(x + 24, y + 13, pl->type == PT_HUMAN ? "HUMAN" : pl->type == PT_EASY ? "CPU EASY" : "CPU NORM", C_GREY);
     if (pl->bankrupt) { draw_text(x + 4, y + 26, "BUST!", C_RED, -1); return; }
     sfmt(b, "%l", pl->money);
-    fill_rect(x + 4, y + 23, 9, 9, C_GOLD);
-    frame_rect(x + 4, y + 23, 9, 9, C_BLACK);
-    draw_mini(x + 7, y + 25, "S", C_BLACK);
+    fill_rect(x + 5, y + 23, 7, 9, C_BLACK); fill_rect(x + 4, y + 24, 9, 7, C_BLACK);
+    fill_rect(x + 5, y + 24, 7, 7, C_GOLD); put_pixel(x + 6, y + 25, 19);
+    draw_mini(x + 7, y + 25, "S", C_DKBR);
+    draw_text(x + 17, y + 25, b, C_BLACK, -1);
     draw_text(x + 16, y + 24, b, pl->money < 0 ? C_RED : C_WHITE, -1);
     sfmt(b, "PROPS %d", count_owned(p));
     draw_mini(x + 4, y + 36, b, C_WHITE);
@@ -243,8 +148,8 @@ void draw_player_box(int p) {
 void draw_timer(void) {
     char b[16];
     int x = PANEL_X, y = BY + 216;
-    fill_rect(x, y, 64, 32, C_SLATE);
-    frame_rect(x, y, 64, 32, C_BLACK);
+    fill_rect(x, y, 64, 32, C_BLACK);
+    bevel(x + 1, y + 1, 62, 30, C_SLATE, 3, C_DSLATE);
     sfmt(b, "ROUND %d", G.round);
     draw_mini(x + 4, y + 4, b, C_WHITE);
     if (G.timer_on) {
@@ -261,6 +166,11 @@ void draw_timer(void) {
 
 void draw_panel(void) {
     int p;
+    fill_rect(PANEL_X - 2, 0, 66, 256, C_DWOOD);
+    if (!in_game || 1) {
+        int y;
+        for (y = 0; y < 256; y += 2) fill_rect(PANEL_X - 2, y, 66, 1, (y & 6) ? C_WOOD : C_DWOOD);
+    }
     for (p = 0; p < 4; p++) draw_player_box(p);
     draw_timer();
 }

@@ -518,12 +518,12 @@ static void human_menu(int p, int before_roll) {
         show_card(G.pl[p].pos, 1);
         if (board[G.pl[p].pos].type != SQ_PROP && board[G.pl[p].pos].type != SQ_STATION && board[G.pl[p].pos].type != SQ_UTIL) {
             ui_head();
-            draw_big(CX0 + 26, CY0 + 40, "STRONKIE", C_RED, C_BLACK);
-            draw_big(CX0 + 50, CY0 + 60, "-OPOLY", C_RED, C_BLACK);
+            centre_logo(CY0 + 34);
+            draw_token_big(CX0 + 74, CY0 + 62, G.pl[p].token, player_col[p], 2);
             {
                 char nm[32];
                 memcpy(nm, board[G.pl[p].pos].name, strlen(board[G.pl[p].pos].name) + 1);
-                ui_wrap(CY0 + 86, nm, C_DBLUE, 3);
+                ui_wrap(CY0 + 98, nm, C_DBLUE, 3);
             }
         }
         ui_layout(b, nb, -1);

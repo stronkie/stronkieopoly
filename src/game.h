@@ -4,7 +4,7 @@
 #define GAME_H
 #include "hw.h"
 
-#define VERSION "V0.1"
+#define VERSION "V0.2"
 #ifdef DEMO
 #define EDITION "DEMO"
 #else
@@ -117,6 +117,7 @@ typedef struct { short x, y, w, h; const char *label; s8 id; u8 on; } Button;
 void centre_clear(void);
 void centre_idle(void);
 void ui_head(void);
+void centre_logo(int y);
 int ui_run(Button *b, int n, int flags, int focus);
 void ui_layout(Button *b, int n, int y);
 void ui_wrap(int y, const char *s, int col, int maxlines);

@@ -6,6 +6,7 @@
 #include "game.h"
 #include "gfx.h"
 #include "sound.h"
+#include "boardgfx.h"
 
 int sel_sq = -1;
 #define HEAD_Y (CY0 + 3)
@@ -16,18 +17,23 @@ extern int poll_global(void);
 extern void dev_key(int k);
 
 void centre_clear(void) {
-    fill_rect(CX0, CY0, CWID, CWID, C_MINT);
-    frame_rect(CX0 + 2, CY0 + 2, CWID - 4, CWID - 4, C_GOLD);
+    copy_img(board_img, 256, 256, CX0, CY0, CX0, CY0, CWID, CWID);
+}
+void centre_logo(int y) {
+    fill_rect(CX0 + 8, y - 2, LOGO_W + 4, LOGO_H + 4, C_BLACK);
+    copy_img(logo_img, LOGO_W, LOGO_H, 0, 0, 40, y, LOGO_W, LOGO_H);
 }
 
 static void die(int x, int y, int v) {
     /* 3x3 grid: bit (r*3+c) */
     static const u16 grid[7] = { 0, 0x010, 0x101, 0x111, 0x145, 0x155, 0x16d };
     int r, c;
+    fill_rect(x + 2, y + 2, 15, 15, C_DKBR);
     fill_rect(x + 1, y, 14, 16, C_BLACK);
     fill_rect(x, y + 1, 16, 14, C_BLACK);
     fill_rect(x + 1, y + 1, 14, 14, C_WHITE);
-    fill_rect(x + 2, y + 14, 13, 1, C_GREY);
+    fill_rect(x + 2, y + 13, 13, 2, C_CREAM);
+    fill_rect(x + 14, y + 2, 1, 12, C_CREAM);
     if (v < 1 || v > 6) return;
     for (r = 0; r < 3; r++) for (c = 0; c < 3; c++)
         if (grid[v] & (1 << (r * 3 + c))) fill_rect(x + 3 + c * 4, y + 3 + r * 4, 2, 2, v == 1 ? C_RED : C_BLACK);
@@ -43,21 +49,20 @@ static void centre_head(void) {
     char b[24];
     centre_clear();
     if (!in_game) return;
-    draw_token_icon(CX0 + 6, HEAD_Y + 1, G.pl[p].token, player_col[p]);
+    bevel(CX0 + 4, HEAD_Y - 1, CWID - 8, 20, C_SLATE, 3, C_DSLATE);
+    draw_token_icon(CX0 + 7, HEAD_Y + 2, G.pl[p].token, player_col[p]);
     sfmt(b, "%s'S TURN", player_name[p]);
-    draw_text(CX0 + 24, HEAD_Y + 4, b, C_BLACK, -1);
+    draw_text_shadow(CX0 + 25, HEAD_Y + 5, b, C_WHITE, C_BLACK);
     dice_draw(G.dice[0], G.dice[1]);
-    fill_rect(CX0 + 4, BODY_Y - 4, CWID - 8, 1, C_BLACK);
 }
 
 void ui_head(void) { centre_head(); }
 
 void centre_idle(void) {
     centre_clear();
-    draw_big(CX0 + 26, CY0 + 40, "STRONKIE", C_RED, C_BLACK);
-    draw_big(CX0 + 50, CY0 + 60, "-OPOLY", C_RED, C_BLACK);
-    draw_token_icon(CX0 + 82, CY0 + 88, 0, C_LBLUE);
-    draw_text_c(CX0 + CWID / 2, CY0 + 112, "STRONKIE SOFT 2026", C_BLACK, -1);
+    centre_logo(CY0 + 30);
+    draw_token_big(CX0 + 66, CY0 + 64, 0, C_LBLUE, 4);
+    draw_text_c(CX0 + CWID / 2, CY0 + 130, "STRONKIE SOFT 2026", C_DKBR, -1);
     if (in_game) dice_draw(G.dice[0], G.dice[1]);
 }
 
@@ -191,9 +196,13 @@ void show_card(int sq, int owner_line) {
     int band = s->type == SQ_PROP ? group_col[s->group] : C_SLATE;
     int fg = (band == C_YELLOW || band == C_LBLUE || band == C_PINK || band == C_ORANGE) ? C_BLACK : C_WHITE;
     char name[32];
-    fill_rect(x0 - 2, y - 2, x1 - x0 + 4, 112, C_WHITE);
-    frame_rect(x0 - 2, y - 2, x1 - x0 + 4, 112, C_BLACK);
+    fill_rect(x0 + 1, y + 1, x1 - x0 + 4, 116, C_DKBR);
+    fill_rect(x0 - 2, y - 2, x1 - x0 + 4, 116, C_WHITE);
+    fill_rect(x0 - 1, y + 66, x1 - x0 + 2, 47, C_CREAM);
+    frame_rect(x0 - 2, y - 2, x1 - x0 + 4, 116, C_BLACK);
     fill_rect(x0, y, x1 - x0, 20, band);
+    dither_rect(x0, y, x1 - x0, 3, band, C_WHITE);
+    fill_rect(x0, y, x1 - x0, 3, band);
     frame_rect(x0, y, x1 - x0, 20, C_BLACK);
     memcpy(name, s->name, strlen(s->name) + 1);
     str_upper(name);

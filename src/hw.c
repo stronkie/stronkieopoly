@@ -4,6 +4,7 @@
    give the machine back for a moment to save to floppy and quits cleanly. */
 #include "hw.h"
 #include "assets.h"
+#include "boardgfx.h"
 
 /* OS stubs (crt0.s) */
 void *OpenLibrary(const char *name, long ver);
@@ -32,7 +33,7 @@ u8 is_whdload;
 static u8 taken;
 
 /* chip memory */
-static u8 screen_mem[PLANE * 4] __attribute__((section(".bss.chip"), aligned(8)));
+static u8 screen_mem[PLANE * 5] __attribute__((section(".bss.chip"), aligned(8)));
 static u16 cop_game[160] __attribute__((section(".bss.chip"), aligned(4)));
 static u16 cop_title[160] __attribute__((section(".bss.chip"), aligned(4)));
 #define SPRW (2 + TOKEN_H * 2 + 2)
@@ -61,11 +62,7 @@ void *memset(void *d, int c, unsigned long n) { u8 *p = d; while (n--) *p++ = c;
 void *memcpy(void *d, const void *s, unsigned long n) { u8 *p = d; const u8 *q = s; while (n--) *p++ = *q++; return d; }
 int strlen(const char *s) { int n = 0; while (*s++) n++; return n; }
 
-static const u16 game_pal[32] = {
-    0x000, 0xfff, 0xceb, 0x999, 0x842, 0x8df, 0xf6b, 0xf80,
-    0xe22, 0xfe2, 0x2a3, 0x22a, 0x334, 0xfb0, 0x631, 0x48f,
-    0x000, 0x000, 0xfff, 0xfe2, 0x000, 0x000, 0xfff, 0xf33,
-    0x000, 0x000, 0xfff, 0x59f, 0x000, 0x000, 0xfff, 0x3d4 };
+#define game_pal game_pal32
 
 static u16 *copsprites_game, *copcols_game;
 
@@ -100,11 +97,11 @@ static u16 *cop_common(u16 *c, int np, u8 **planes, u16 **sprp, u16 **colp, cons
 static void build_coppers(void) {
     u16 *sp, *cp;
     int i;
-    for (i = 0; i < 4; i++) scr_game.pl[i] = screen_mem + i * PLANE;
-    scr_game.np = 4;
+    for (i = 0; i < 5; i++) scr_game.pl[i] = screen_mem + i * PLANE;
+    scr_game.np = 5;
     for (i = 0; i < 5; i++) scr_title.pl[i] = (u8 *)title_planes + i * PLANE;
     scr_title.np = 5;
-    cop_common(cop_game, 4, scr_game.pl, &copsprites_game, &copcols_game, game_pal);
+    cop_common(cop_game, 5, scr_game.pl, &copsprites_game, &copcols_game, game_pal);
     cop_common(cop_title, 5, scr_title.pl, &sp, &cp, title_pal);
     /* game sprites: all 8 have their own buffer */
     for (i = 0; i < 8; i++) {

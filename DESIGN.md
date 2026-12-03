@@ -1,6 +1,6 @@
 # STRONKIE-OPOLY - Design Document
 
-**Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.1 (in development), 03-12-2026
+**Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.2 (in development), 03-12-2026
 
 A Monopoly-style property trading board game for the Amiga 500, set entirely in the Stronkie Universe. It uses the classic mechanics everyone knows. All names, streets, cards, art and text are Stronkie Soft's own: nothing is copied from the original game's board, cards or artwork.
 
@@ -13,7 +13,7 @@ A Monopoly-style property trading board game for the Amiga 500, set entirely in 
 | Memory | 1 MB chip (8372A Agnus, 512K + 512K trapdoor). The game uses about 143 KB: 47 KB code/data and 96 KB chip (title picture, screen, copper, sprites, samples) |
 | Input | Joystick port 2 and/or mouse port 1, keyboard |
 | Media | One DD floppy (about 120 KB used of 880 KB, packed), hard disk installer, hard drive zip, WHDLoad |
-| Display | PAL lowres 320x256, game screen 4 bitplanes (16 colours) + 8 hardware sprites, title screen 5 bitplanes (32 colours) |
+| Display | PAL lowres 320x256, game screen 5 bitplanes (32 colours, a painted board from tools/gen_board.py; colours 16-31 are shared with the token sprites) + 8 hardware sprites, title screen 5 bitplanes (32 colours) |
 | Sound | Paula: 3 channels chiptune (lead square wave, triangle bass, kick/snare/hat drums) + 1 channel sound effects |
 
 ## 2. The game

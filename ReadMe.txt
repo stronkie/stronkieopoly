@@ -1,4 +1,4 @@
-STRONKIE-OPOLY  V0.1  (in development)
+STRONKIE-OPOLY  V0.2  (in development)
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 The classic property trading board game, set entirely in the Stronkie
@@ -67,6 +67,12 @@ TESTERS WANTED
   credits.
 
 CHANGELOG
+  V0.2 (03-12-2026) - all new graphics: a 32-colour painted board with a
+                      wood table, shaded squares and colour bands, a
+                      pixel-art icon on every square, new houses, hotels
+                      and owner coins, the STRONKIE-OPOLY sign and a big
+                      Fluffy Stronkie in the middle, shaded buttons,
+                      panels, property cards and dice.
   V0.1 (03-12-2026) - first version: full board (40 squares from the
                       Stronkie Universe), 16 Chance + 16 Stronkie Chest
                       cards, 1-4 players, CPU EASY/NORMAL, auctions,

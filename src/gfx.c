@@ -183,13 +183,58 @@ void draw_token_icon(int x, int y, int token, int body) {
     }
 }
 
-/* raised button */
+/* copy a rectangle out of a planar picture (src_w pixels wide, a multiple of 8,
+   src_h lines, planes one after another); sx and dx must have the same bit offset */
+void copy_img(const u8 *src, int src_w, int src_h, int sx, int sy, int dx, int dy, int w, int h) {
+    int p, r, b0 = dx >> 3, b1 = (dx + w - 1) >> 3, sb0 = sx >> 3, sw = src_w >> 3, b;
+    u8 m0 = 0xff >> (dx & 7), m1 = (u8)(0xff << (7 - ((dx + w - 1) & 7)));
+    if (b0 == b1) m0 &= m1;
+    for (p = 0; p < surf->np && p < 5; p++) {
+        const u8 *s = src + (long)p * sw * src_h + (long)sy * sw + sb0;
+        u8 *d = surf->pl[p] + dy * ROWB + b0;
+        for (r = 0; r < h; r++, s += sw, d += ROWB) {
+            if (b0 == b1) { d[0] = (d[0] & ~m0) | (s[0] & m0); continue; }
+            d[0] = (d[0] & ~m0) | (s[0] & m0);
+            for (b = 1; b < b1 - b0; b++) d[b] = s[b];
+            d[b1 - b0] = (d[b1 - b0] & ~m1) | (s[b1 - b0] & m1);
+        }
+    }
+}
+
+void draw_token_big(int x, int y, int token, int body, int scale) {
+    const u16 *g = token_gfx + token * TOKEN_H * 2;
+    int r, c;
+    for (r = 0; r < TOKEN_H; r++) {
+        u16 a = g[r * 2], b = g[r * 2 + 1];
+        for (c = 0; c < 16; c++) {
+            int v = ((a >> (15 - c)) & 1) | (((b >> (15 - c)) & 1) << 1);
+            if (v) fill_rect(x + c * scale, y + r * scale, scale, scale, v == 1 ? 0 : v == 2 ? 1 : body);
+        }
+    }
+}
+
+/* 50% checker of two colours */
+void dither_rect(int x, int y, int w, int h, int c1, int c2) {
+    int r, c;
+    fill_rect(x, y, w, h, c1);
+    for (r = 0; r < h; r++)
+        for (c = (r & 1); c < w; c += 2) put_pixel(x + c, y + r, c2);
+}
+
+void bevel(int x, int y, int w, int h, int face, int light, int dark) {
+    fill_rect(x, y, w, h, face);
+    fill_rect(x, y, w, 1, light); fill_rect(x, y, 1, h, light);
+    fill_rect(x, y + h - 1, w, 1, dark); fill_rect(x + w - 1, y, 1, h, dark);
+}
+
+/* raised button: 0 off, 1 on, 2 focused */
 void draw_button(int x, int y, int w, int h, const char *label, int state) {
-    int bg = state == 2 ? 13 : 1, fg = state == 0 ? 3 : 0;
-    fill_rect(x + 1, y + 1, w - 2, h - 2, bg);
-    frame_rect(x, y, w, h, 0);
-    fill_rect(x + 1, y + h - 2, w - 2, 1, state == 2 ? 7 : 3);
-    draw_text_c(x + w / 2, y + (h - 8) / 2, label, fg, -1);
+    int face = state == 2 ? 13 : state == 1 ? 18 : 20;
+    fill_rect(x + 2, y + 2, w, h, 17);                 /* shadow */
+    fill_rect(x, y, w, h, 0);
+    bevel(x + 1, y + 1, w - 2, h - 2, face, state == 2 ? 19 : 1, state == 2 ? 7 : 20);
+    if (state == 2) draw_text_c(x + w / 2 + 1, y + (h - 8) / 2 + 1, label, 7, -1);
+    draw_text_c(x + w / 2, y + (h - 8) / 2, label, state == 0 ? 3 : 0, -1);
 }
 
 /* ---------------- tiny printf ---------------- */

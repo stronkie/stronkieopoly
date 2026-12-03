@@ -6,16 +6,16 @@ A Monopoly-style property trading board game set entirely in the Stronkie Univer
 
 - Target: Amiga 500, 68000, Kickstart 3.1 / Workbench 3.1, 1 MB chip RAM
 - Language: C (gcc `-m68000`) + vasm 68000 assembly, see `DESIGN.md`
-- Status: **V0.1 - in development** (itch: free demo only)
+- Status: **V0.2 - in development** (itch: free demo + print kit)
 
 ## Files
 
 | File | |
 |---|---|
-| `release/StronkieOpoly_V0.1.adf` | full game floppy (boot intro, hard disk installer) |
+| `release/StronkieOpoly_V0.2.adf` | full game floppy (boot intro, hard disk installer) |
 | `release/StronkieOpoly_Demo.adf` | free demo (2 seats, 15 rounds) |
-| `release/StronkieOpoly_V0.1_harddrive.zip` | drawer for a hard disk / CF card |
-| `release/StronkieOpoly_V0.1_WHDLoad.zip` | WHDLoad version |
+| `release/StronkieOpoly_V0.2_harddrive.zip` | drawer for a hard disk / CF card |
+| `release/StronkieOpoly_V0.2_WHDLoad.zip` | WHDLoad version |
 | `print/` | manual (A5), box (A3), disk labels (A4) |
 | `DESIGN.md` | full design document: rules, board, cards, AI, code structure, test plan |
 
@@ -29,9 +29,9 @@ python3 tools/gen_assets.py $AMIGA_TK art/stronkieopoly_banner.png src
 sh tools/build.sh                           # build/SOpoly, build/SOpolyDemo
 vasmm68k_mot -m68000 -Fhunkexe -kick1hunks -nosym -o build/Install src/install.s
 vasmm68k_mot -m68000 -Fhunkexe -nosym -o build/StronkieOpoly.slave src/whdload.s
-python3 tools/make_release.py 0.1           # floppies (no intro), HD zip, WHDLoad zip
-python3 $AMIGA_TK/tools/add_intro.py build/StronkieOpoly_V0.1_nointro.adf build/StronkieOpoly_V0.1.adf
-python3 tools/make_print.py 0.1
+python3 tools/make_release.py 0.2           # floppies (no intro), HD zip, WHDLoad zip
+python3 $AMIGA_TK/tools/add_intro.py build/StronkieOpoly_V0.2_nointro.adf build/StronkieOpoly_V0.2.adf
+python3 tools/make_print.py 0.2
 ```
 
 ## Controls
@@ -41,7 +41,11 @@ Developer mode: CTRL+ALT+D on the title screen; then F1 +500 coins, F2 fixed dic
 
 ## Changelog
 
-### Not yet on itch
+### On itch
+
+#### V0.2 (03-12-2026)
+- All new graphics: a 32-colour painted board (wood table, shaded squares, colour bands, a pixel-art icon on every square), new houses, hotels and owner coins, the STRONKIE-OPOLY sign and a big Fluffy Stronkie in the middle, and shaded buttons, panels, property cards and dice.
+- New tool: `tools/gen_board.py` paints the board.
 
 #### V0.1 (03-12-2026)
 - First version. Full 40-square board from the Stronkie Universe, 16 Chance and 16 Stronkie Chest cards, and 1-4 players with CPU EASY/NORMAL.

@@ -12,7 +12,7 @@ CC=m68k-linux-gnu-gcc
 LD=m68k-linux-gnu-ld
 CFLAGS="-m68000 -mstrict-align -fno-store-merging -Os -ffreestanding -fomit-frame-pointer -fno-common -fno-pic -fno-asynchronous-unwind-tables -fno-tree-loop-distribute-patterns -fno-builtin -Wall -Wno-unused-function -Isrc"
 mkdir -p build/obj build/demo
-SRCS="hw gfx sound board ui game ai main assets"
+SRCS="hw gfx sound board ui game ai main assets boardgfx"
 
 build() {   # $1 = out dir, $2 = extra flags
   OD=$1; shift
