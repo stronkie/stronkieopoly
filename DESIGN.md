@@ -1,4 +1,4 @@
-# STRONKIE-OPOLY - Design Document
+# Stronkie's Opoly - Design Document
 
 **Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.3 (in development), 04-12-2026
 
@@ -36,7 +36,7 @@ The classic loop. Roll 2 dice and move round the 40-square board. Buy streets, s
 
 ## 3. Presentation
 
-- **Title screen:** the STRONKIE-OPOLY banner (Mark's picture), "PRESS FIRE TO START", then a menu: Start Game, Load Game, Fast Mode, 30 Min Timer, Music, Sound FX, Quit to Workbench. The Stronkie Soft logo, "Created By Mark Stronks, Stronkie Soft", (C) 2026 and the version are always shown.
+- **Title screen:** the Stronkie's Opoly banner (Mark's picture), "PRESS FIRE TO START", then a menu: Start Game, Load Game, Fast Mode, 30 Min Timer, Music, Sound FX, Quit to Workbench. The Stronkie Soft logo, "Created By Mark Stronks, Stronkie Soft", (C) 2026 and the version are always shown.
 - **Player setup:** type and token for each of the 4 seats.
 - **Game screen (V0.3):** three bands.
   - **View (y 0-185):** a "camera" over a strip of big 64x80 street tiles (full name, picture, price, owner band, houses/hotel) that scrolls with the token whose turn it is, under a copper-gradient sky. Tokens are drawn 2x on the lane above the tiles and hop square by square with a shadow. B or the BOARD button switches to the tilted overview of the whole board (tokens as sprites, owner dots, houses), any key returns. Popups (turn menu 60 px, cards / property cards / manage / trade / auction 92 px, winner 178 px) sit over the sky so the tiles stay visible.

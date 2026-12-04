@@ -1,4 +1,4 @@
-# STRONKIE-OPOLY (Amiga 500)
+# Stronkie's Opoly (Amiga 500)
 
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
@@ -44,10 +44,10 @@ Developer mode: CTRL+ALT+D on the title screen; then F1 +500 coins, F2 fixed dic
 ### On itch
 
 #### V0.3 (04-12-2026)
-- All new look: camera view of big street tiles following the tokens, tilted board overview (B / BOARD), picture cards, tumbling dice, hopping 2x tokens, flying coins, house drop, card flip, news ticker, new player panels (faces, counting coins, ownership strip), copper sky; double-buffered animation and 68000 asm drawing routines; WHDLoad 768 KB.
+- All new look: camera view of big street tiles following the tokens, tilted board overview (B / BOARD), picture cards, tumbling dice, hopping 2x tokens, flying coins, house drop, card flip, news ticker, new player panels (faces, counting coins, ownership strip), copper sky; double-buffered animation and 68000 asm drawing routines; WHDLoad 768 KB. Renamed to Stronkie's Opoly (new sign on the title screen and the board).
 
 #### V0.2 (03-12-2026)
-- All new graphics: a 32-colour painted board (wood table, shaded squares, colour bands, a pixel-art icon on every square), new houses, hotels and owner coins, the STRONKIE-OPOLY sign and a big Fluffy Stronkie in the middle, and shaded buttons, panels, property cards and dice.
+- All new graphics: a 32-colour painted board (wood table, shaded squares, colour bands, a pixel-art icon on every square), new houses, hotels and owner coins, the Stronkie's Opoly sign and a big Fluffy Stronkie in the middle, and shaded buttons, panels, property cards and dice.
 - New tool: `tools/gen_board.py` paints the board.
 
 #### V0.1 (03-12-2026)

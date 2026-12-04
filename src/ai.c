@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - computer players: EASY and NORMAL
+/* Stronkie's Opoly - computer players: EASY and NORMAL
    Created By Mark Stronks, Stronkie Soft (c) 2026
    EASY: buys a lot, keeps little cash, builds now and then, never offers trades
          and is easy to talk into a deal.

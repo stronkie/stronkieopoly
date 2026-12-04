@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_v3.py - STRONKIE-OPOLY V0.3 graphics (needs gen_board.py: icons, palette, painted board).
+"""gen_v3.py - Stronkie's Opoly V0.3 graphics (needs gen_board.py: icons, palette, painted board).
 Writes src/v3gfx.c / .h:
   tile_img[40]   64x80 street tiles for the camera view (full names, 2x icon, price)
   pic_img[40]    64x48 pictures of every square (a little scene + 3x icon)

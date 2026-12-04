@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - drawing on the bitplanes (CPU, no OS)
+/* Stronkie's Opoly - drawing on the bitplanes (CPU, no OS)
    Created By Mark Stronks, Stronkie Soft (c) 2026 */
 #include "hw.h"
 #include "gfx.h"
@@ -87,6 +87,8 @@ static void put_bits(int x, int y, u8 bits, int fg, int bg) {
 }
 
 static int fold(int c) {
+    c &= 0xff;
+    if (c >= 128 && c < 154) return 64 + (c - 128);     /* lowercase glyphs (the game's name) */
     if (c >= 'a' && c <= 'z') c -= 32;
     if (c < 32 || c > 95) c = '?';
     return c - 32;

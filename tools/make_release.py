@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_release.py - STRONKIE-OPOLY floppies (full + demo), hard drive zip.
+"""make_release.py - Stronkie's Opoly floppies (full + demo), hard drive zip.
   make_release.py <version>
 Needs: tools/build.sh run, src/install.s assembled to build/Install.
 Writes build/StronkieOpoly_V<v>_nointro.adf, ..._Demo_nointro.adf and the hard drive zip;
@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B = os.path.join(ROOT, 'build')
 NAME = 'StronkieOpoly'
 EXE = 'SOpoly'
-VOL = 'STRONKIE-OPOLY'
+VOL = "Stronkie's Opoly"
 
 def game_icon():
     """52x26, Workbench colours 0 blue 1 white 2 black 3 orange: a little board with a house"""
@@ -51,7 +51,7 @@ for demo in (0, 1):
     folder = os.path.join(B, 'disk_demo' if demo else 'disk')
     disk(folder, packed, demo)
     out = os.path.join(B, '%s_%s_nointro.adf' % (NAME, 'Demo' if demo else 'V' + VER))
-    subprocess.check_call([sys.executable, os.path.join(TK, 'tools', 'adf.py'), 'build', out, VOL + (' DEMO' if demo else ''), folder, os.path.join(TK, 'tools', 'bootblock.bin')])
+    subprocess.check_call([sys.executable, os.path.join(TK, 'tools', 'adf.py'), 'build', out, VOL + (' Demo' if demo else ''), folder, os.path.join(TK, 'tools', 'bootblock.bin')])
 
 # hard drive / CF card zip (plain program)
 zname = os.path.join(B, '%s_V%s_harddrive.zip' % (NAME, VER))

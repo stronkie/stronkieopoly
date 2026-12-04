@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""elf2hunk.py - turn the linked m68k ELF of STRONKIE-OPOLY into an Amiga
+"""elf2hunk.py - turn the linked m68k ELF of Stronkie's Opoly into an Amiga
 hunk executable (Kickstart 1.3+ compatible: HUNK_CODE / DATA / BSS / RELOC32,
 memory type in the header table only).
 

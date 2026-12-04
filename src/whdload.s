@@ -1,5 +1,5 @@
 ;=====================================================================
-; whdload.s : StronkieOpoly.slave - the WHDLoad slave of STRONKIE-OPOLY
+; whdload.s : StronkieOpoly.slave - the WHDLoad slave of Stronkie's Opoly
 ;
 ; WHDLoad gives the game 768 KB of chip memory. The slave
 ; loads the game program (data/SOpoly), relocates it and starts it.
@@ -65,7 +65,7 @@ _base:	moveq	#-1,d0				; ws_Security
 	dc.w	_info-_base			; ws_info
 
 _dir:	dc.b	'data',0
-_name:	dc.b	'STRONKIE-OPOLY',0
+_name:	dc.b	"Stronkie's Opoly",0
 _copy:	dc.b	'2026 Mark Stronks, Stronkie Soft',0
 _info:	dc.b	'Installed by Stronkie Soft',10
 	dc.b	'Version 0.3',0

@@ -1,5 +1,5 @@
 ;------------------------------------------------------------------------------
-;  install.s - STRONKIE-OPOLY hard disk installer
+;  install.s - Stronkie's Opoly hard disk installer
 ;
 ;  Runs from Workbench (double-click "Install" on the game disk) or from the
 ;  CLI (Stronkie-Opoly:Install).  Opens a console window, asks where to install
@@ -373,7 +373,7 @@ read_line:
 ;------------------------------------------------------------------ data
 	section	data,data
 dosname		dc.b	'dos.library',0
-conname		dc.b	'CON:20/12/600/180/STRONKIE-OPOLY - Hard Disk Installer',0
+conname		dc.b	"CON:20/12/600/180/Stronkie's Opoly - Hard Disk Installer",0
 	include	"build/instcfg.i"		; volname, drawername (written by tools/make_disk.py)
 f_game		dc.b	'SOpoly',0
 f_icon		dc.b	'SOpoly.info',0
@@ -381,7 +381,7 @@ f_readme	dc.b	'ReadMe.txt',0
 f_rec		dc.b	'StronkieOpoly.save',0
 t_info		dc.b	'.info',0
 t_dh0		dc.b	'DH0:',0
-t_hello		dc.b	10,$9b,'1m','  STRONKIE-OPOLY - HARD DISK INSTALLER',$9b,'0m',10
+t_hello		dc.b	10,$9b,'1m',"  Stronkie's Opoly - Hard Disk Installer",$9b,'0m',10
 		dc.b	'  Created By Mark Stronks, Stronkie Soft',10,10
 		dc.b	'  This puts the full game on your hard disk (or CF card)',10
 		dc.b	'  in a new drawer called StronkieOpoly.',10

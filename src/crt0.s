@@ -1,5 +1,5 @@
 ; ---------------------------------------------------------------------------
-; STRONKIE-OPOLY - startup, AmigaOS call stubs, 68000 maths helpers
+; Stronkie's Opoly - startup, AmigaOS call stubs, 68000 maths helpers
 ; Created By Mark Stronks, Stronkie Soft (c) 2026
 ; vasmm68k_mot -m68000 -Felf  (linked with the C code by m68k-linux-gnu-ld)
 ; Only 68000 instructions. C calling: args on the stack, d0/d1/a0/a1 scratch.

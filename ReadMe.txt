@@ -1,4 +1,4 @@
-STRONKIE-OPOLY  V0.3  (released)
+Stronkie's Opoly  V0.3  (released)
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 The classic property trading board game, set entirely in the Stronkie
@@ -89,10 +89,12 @@ CHANGELOG
                       strip, a copper sky. Double-buffered animation and
                       new 68000 assembly drawing routines for speed.
                       WHDLoad now uses 768 KB chip memory.
+                      The game is now called Stronkie's Opoly (new
+                      sign on the title screen and the board).
   V0.2 (03-12-2026) - all new graphics: a 32-colour painted board with a
                       wood table, shaded squares and colour bands, a
                       pixel-art icon on every square, new houses, hotels
-                      and owner coins, the STRONKIE-OPOLY sign and a big
+                      and owner coins, the Stronkie's Opoly sign and a big
                       Fluffy Stronkie in the middle, shaded buttons,
                       panels, property cards and dice.
   V0.1 (03-12-2026) - first version: full board (40 squares from the

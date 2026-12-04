@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_assets.py - STRONKIE-OPOLY: everything the game needs that is not code.
+"""gen_assets.py - Stronkie's Opoly: everything the game needs that is not code.
 Writes src/assets.c / src/assets.h:
   fonts (8x8 + 3x5 mini), 10 token sprites + mouse pointer, title picture
   (5 planes, 32 colours), audio samples, two songs (title + in game).

@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - game state and rules
+/* Stronkie's Opoly - game state and rules
    Created By Mark Stronks, Stronkie Soft (c) 2026 */
 #ifndef GAME_H
 #define GAME_H

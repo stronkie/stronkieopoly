@@ -1,5 +1,5 @@
 #!/bin/sh
-# STRONKIE-OPOLY build: C (gcc -m68000) + vasm, linked into an Amiga hunk exe,
+# Stronkie's Opoly build: C (gcc -m68000) + vasm, linked into an Amiga hunk exe,
 # packed floppy, demo, hard drive zip, WHDLoad.   Needs: . amiga-toolkit/setup.sh
 set -e
 cd "$(dirname "$0")/.."
@@ -7,7 +7,7 @@ TK=${AMIGA_TK:?run . amiga-toolkit/setup.sh first}
 VER=${VER:-0.1}
 NAME=StronkieOpoly
 EXE=SOpoly
-VOL="STRONKIE-OPOLY"
+VOL="Stronkie's Opoly"
 CC=m68k-linux-gnu-gcc
 LD=m68k-linux-gnu-ld
 CFLAGS="-m68000 -mstrict-align -fno-store-merging -Os -ffreestanding -fomit-frame-pointer -fno-common -fno-pic -fno-asynchronous-unwind-tables -fno-tree-loop-distribute-patterns -fno-builtin -Wall -Wno-unused-function -Isrc"

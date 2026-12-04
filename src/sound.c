@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - chiptune player (3 channels) + sound effects (channel 4)
+/* Stronkie's Opoly - chiptune player (3 channels) + sound effects (channel 4)
    Created By Mark Stronks, Stronkie Soft (c) 2026
    Own small sequencer: lead (square), bass (triangle), drums (kick/snare/hat). */
 #include "hw.h"

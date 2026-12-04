@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - the board: all 40 squares from the Stronkie Universe,
+/* Stronkie's Opoly - the board: all 40 squares from the Stronkie Universe,
    drawing the board, the side panel and the tokens.
    Created By Mark Stronks, Stronkie Soft (c) 2026 */
 #include "game.h"

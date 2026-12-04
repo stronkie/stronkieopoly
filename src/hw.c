@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - hardware layer: system takeover, copper, sprites, input,
+/* Stronkie's Opoly - hardware layer: system takeover, copper, sprites, input,
    files, random.  Created By Mark Stronks, Stronkie Soft (c) 2026
    The OS keeps running underneath (Forbid + own copper list), so the game can
    give the machine back for a moment to save to floppy and quits cleanly. */

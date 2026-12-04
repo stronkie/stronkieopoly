@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make_print.py - STRONKIE-OPOLY print kit:
+"""make_print.py - Stronkie's Opoly print kit:
   print/StronkieOpoly_Manual.pdf     A5 booklet (print as booklet, fold, staple)
   print/StronkieOpoly_Box.pdf        A3 fold-up box (cut, fold, glue)
   print/StronkieOpoly_DiskLabels.pdf A4 sheet of 3.5" disk labels (full + demo)
@@ -20,6 +20,7 @@ TK = os.environ.get('AMIGA_TK', '/home/claude/amiga-toolkit')
 VER = sys.argv[1] if len(sys.argv) > 1 else '0.1'
 OUT = os.path.join(ROOT, 'print'); os.makedirs(OUT, exist_ok=True)
 SH = os.path.join(ROOT, 'screenshots')
+GNAME = "Stronkie's Opoly"
 BANNER = os.path.join(ROOT, 'art', 'stronkieopoly_banner.png')
 LOGO = os.path.join(TK, 'art', 'stronkiesoft_logo.png')
 GF = '/usr/share/fonts/truetype/google-fonts/'
@@ -30,7 +31,7 @@ from reportlab.lib.fonts import addMapping
 addMapping('Pop', 0, 0, 'Pop'); addMapping('Pop', 1, 0, 'PopB')
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fonts import F8
+from fonts import F8, F8L
 
 RED = HexColor('#c8102e'); GOLD = HexColor('#f2b705'); MINT = HexColor('#cce8c4'); INK = HexColor('#1b1b24')
 NAVY = HexColor('#111133'); WOOD = HexColor('#6b3a1e'); CREAM = HexColor('#fbf6e8')
@@ -38,8 +39,8 @@ GROUP = [HexColor(c) for c in ('#884422', '#88ddff', '#ff66bb', '#ff8800', '#ee2
 
 def pix(c, text, x, y, px, col, shadow=None):
     """the game's own 8x8 font, as vector squares"""
-    for k, ch in enumerate(text.upper()):
-        g = F8.get(ch, F8['?'])
+    for k, ch in enumerate(text):
+        g = F8L[ch] if 'a' <= ch <= 'z' else F8.get(ch.upper(), F8['?'])
         for gy, row in enumerate(g):
             for gx, b in enumerate(row):
                 if b == '#':
@@ -69,7 +70,7 @@ CHANCE = cards('chance_cards[16]'); CHEST = cards('chest_cards[16]')
 # ================================================================== manual (A5)
 W, H = A5; M = 14 * mm
 c = canvas.Canvas(os.path.join(OUT, 'StronkieOpoly_Manual.pdf'), pagesize=A5)
-c.setTitle('STRONKIE-OPOLY - Instruction Manual'); c.setAuthor('Mark Stronks, Stronkie Soft')
+c.setTitle(GNAME + ' - Instruction Manual'); c.setAuthor('Mark Stronks, Stronkie Soft')
 PG = [0]
 def page(title):
     PG[0] += 1
@@ -82,7 +83,7 @@ def page(title):
     for i in range(8):
         c.setFillColor(GROUP[i]); c.rect(i * W / 8, 8 * mm, W / 8, 2 * mm, stroke=0, fill=1)
     c.setFillColor(INK); c.setFont('Pop', 6.5)
-    c.drawString(M, 4 * mm, 'STRONKIE-OPOLY  -  Created By Mark Stronks, Stronkie Soft (c) 2026')
+    c.drawString(M, 4 * mm, GNAME + '  -  Created By Mark Stronks, Stronkie Soft (c) 2026')
     c.drawRightString(W - M, 4 * mm, str(PG[0]))
 def shot(name, x, y, w):
     h = w * 0.8
@@ -95,7 +96,7 @@ PG[0] += 1
 c.setFillColor(NAVY); c.rect(0, 0, W, H, stroke=0, fill=1)
 bw = W; bh = bw * 451 / 1600
 c.drawImage(ImageReader(BANNER), 0, H - bh - 18 * mm, bw, bh)
-pix(c, 'STRONKIE-OPOLY', (W - pixw('STRONKIE-OPOLY', 2.7)) / 2, H - 9 * mm, 2.7, GOLD, RED)
+pix(c, GNAME, (W - pixw(GNAME, 2.7)) / 2, H - 9 * mm, 2.7, GOLD, RED)
 c.setFillColor(white); c.setFont('PopM', 11)
 c.drawCentredString(W / 2, H - bh - 30 * mm, 'The property trading game of the Stronkie Universe')
 shot('03_cpu_game.png', W / 2 - 45 * mm, 52 * mm, 90 * mm)
@@ -105,7 +106,7 @@ c.showPage()
 
 # 2 welcome + getting started
 page('WELCOME')
-para(c, """<b>Welcome to STRONKIE-OPOLY</b>, the classic property trading board game where every street,
+para(c, """<b>Welcome to Stronkie's Opoly</b>, the classic property trading board game where every street,
 station and card comes from a Stronkie Soft game. Roll the dice, buy streets from Baseball Dugout to
 Champion's Row, build houses and hotels, collect rent and trade with your rivals. The last player who is
 not bankrupt wins!
@@ -232,14 +233,14 @@ Stronkie Soft Discord.
 
 <b>Credits</b><br/>Game, graphics and music: Mark Stronks, Stronkie Soft<br/>
 Boot intro music: "intro numma" by Animal of Superior Art Creations (1996)<br/>
-STRONKIE-OPOLY (c) 2026 Stronkie Soft. All names on the board come from Stronkie Soft games.""", M, 70 * mm, W - 2 * M, H - 96 * mm, size=7.6)
+Stronkie's Opoly (c) 2026 Stronkie Soft. All names on the board come from Stronkie Soft games.""", M, 70 * mm, W - 2 * M, H - 96 * mm, size=7.6)
 c.drawImage(ImageReader(LOGO), W / 2 - 28 * mm, 30 * mm, 56 * mm, 56 * mm * 44 / 158, mask='auto')
 c.save()
 
 # ================================================================== box (A3 landscape net)
 PW, PH = landscape(A3)
 b = canvas.Canvas(os.path.join(OUT, 'StronkieOpoly_Box.pdf'), pagesize=(PW, PH))
-b.setTitle('STRONKIE-OPOLY - Box')
+b.setTitle(GNAME + ' - Box')
 FW, FH, D = 140 * mm, 190 * mm, 35 * mm         # front width/height, depth
 x0 = (PW - (2 * FW + 2 * D)) / 2; y0 = (PH - FH) / 2
 def panel(x, y, w, h, col):
@@ -255,7 +256,7 @@ b.setFillColor(INK); b.setFont('Pop', 6); b.saveState(); b.translate(bx + FW + 6
 # front
 bh = FW * 451 / 1600
 b.drawImage(ImageReader(BANNER), fx, y0 + FH - bh - 30 * mm, FW, bh)
-pix(b, 'STRONKIE-OPOLY', fx + (FW - pixw('STRONKIE-OPOLY', 3.3)) / 2, y0 + FH - 12 * mm, 3.3, GOLD, RED)
+pix(b, GNAME, fx + (FW - pixw(GNAME, 3.3)) / 2, y0 + FH - 12 * mm, 3.3, GOLD, RED)
 b.setFillColor(white); b.setFont('PopM', 11); b.drawCentredString(fx + FW / 2, y0 + FH - 24 * mm, 'The property trading game of the Stronkie Universe')
 sw = FW - 30 * mm
 b.setFillColor(black); b.rect(fx + 15 * mm - 2, y0 + 45 * mm - 2, sw + 4, sw * 0.8 + 4, stroke=0, fill=1)
@@ -263,7 +264,7 @@ b.drawImage(ImageReader(os.path.join(SH, '02_buy_street.png')), fx + 15 * mm, y0
 b.drawImage(ImageReader(LOGO), fx + FW / 2 - 30 * mm, y0 + 14 * mm, 60 * mm, 60 * mm * 44 / 158, mask='auto')
 b.setFillColor(GOLD); b.setFont('PopB', 10); b.drawCentredString(fx + FW / 2, y0 + 7 * mm, 'COMMODORE AMIGA 500  -  1-4 PLAYERS')
 # back
-pix(b, 'STRONKIE-OPOLY', bx + (FW - pixw('STRONKIE-OPOLY', 2.2)) / 2, y0 + FH - 10 * mm, 2.2, GOLD, RED)
+pix(b, GNAME, bx + (FW - pixw(GNAME, 2.2)) / 2, y0 + FH - 10 * mm, 2.2, GOLD, RED)
 sw2 = (FW - 35 * mm) / 2
 for i, n in enumerate(('05_auction.png', '04_chance_card.png', '06_manage.png', '07_trade.png')):
     xx = bx + 15 * mm + (i % 2) * (sw2 + 5 * mm); yy = y0 + FH - 17 * mm - (i // 2 + 1) * (sw2 * 0.8 + 4 * mm)
@@ -284,18 +285,18 @@ b.drawString(bx + 13 * mm, y0 + 11 * mm, 'Joystick (port 2) and/or mouse - flopp
 # sides
 for x in (sx, s2):
     b.saveState(); b.translate(x + D / 2, y0 + FH / 2); b.rotate(90)
-    pix(b, 'STRONKIE-OPOLY', -pixw('STRONKIE-OPOLY', 1.9) / 2, 6, 1.9, GOLD, RED)
+    pix(b, GNAME, -pixw(GNAME, 1.9) / 2, 6, 1.9, GOLD, RED)
     b.setFillColor(white); b.setFont('Pop', 7); b.drawCentredString(0, -8 * mm, 'STRONKIE SOFT  -  AMIGA 500  -  V' + VER)
     b.restoreState()
 for yy in (y0 + FH, y0 - D):
-    pix(b, 'STRONKIE-OPOLY', fx + (FW - pixw('STRONKIE-OPOLY', 1.9)) / 2, yy + D / 2 + 6, 1.9, white, INK)
+    pix(b, GNAME, fx + (FW - pixw(GNAME, 1.9)) / 2, yy + D / 2 + 6, 1.9, white, INK)
 b.setFillColor(INK); b.setFont('Pop', 7); b.drawString(10 * mm, 8 * mm, 'Print on A3 (no scaling), cut along the outline, fold on the dashed lines, glue the flap.')
 b.save()
 
 # ================================================================== disk labels (A4)
 A4W, A4H = A4
 d = canvas.Canvas(os.path.join(OUT, 'StronkieOpoly_DiskLabels.pdf'), pagesize=A4)
-d.setTitle('STRONKIE-OPOLY - Disk labels')
+d.setTitle(GNAME + ' - Disk labels')
 LW, LH = 70 * mm, 75 * mm
 for k in range(6):
     x = 25 * mm + (k % 2) * (LW + 10 * mm); y = A4H - 30 * mm - (k // 2 + 1) * (LH + 8 * mm)
@@ -304,7 +305,7 @@ for k in range(6):
     d.setStrokeColor(HexColor('#999999')); d.setDash(2, 2); d.rect(x, y, LW, LH, stroke=1, fill=0); d.setDash()
     bh = LW * 451 / 1600
     d.drawImage(ImageReader(BANNER), x, y + LH - bh - 13 * mm, LW, bh)
-    pix(d, 'STRONKIE-OPOLY', x + (LW - pixw('STRONKIE-OPOLY', 1.6)) / 2, y + LH - 5 * mm, 1.6, GOLD, RED)
+    pix(d, GNAME, x + (LW - pixw(GNAME, 1.6)) / 2, y + LH - 5 * mm, 1.6, GOLD, RED)
     d.setFillColor(white); d.setFont('PopB', 8)
     d.drawCentredString(x + LW / 2, y + LH - bh - 19 * mm, 'FREE DEMO' if demo else 'FULL GAME  V' + VER)
     d.setFont('Pop', 6)

@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - rules: turns, dice, moving, buying, rent, cards, jail,
+/* Stronkie's Opoly - rules: turns, dice, moving, buying, rent, cards, jail,
    auctions, houses/hotels, mortgages, bankruptcy, winning.
    Created By Mark Stronks, Stronkie Soft (c) 2026 */
 #include "game.h"
@@ -687,7 +687,7 @@ static void winner_screen(void) {
     draw_big(CX0 + 34, CY0 + 10, "WINNER!", C_GOLD, C_BLACK);
     if (best >= 0) {
         draw_token2x(144, CY0 + 30, G.pl[best].token, player_col[best]);
-        sfmt(t, "%s WINS STRONKIE-OPOLY!", player_name[best]);
+        sfmt(t, "%s WINS " GAME_NAME "!", player_name[best]);
         ui_wrap(CY0 + 64, t, C_BLACK, 2);
     }
     y = CY0 + 88;
@@ -709,7 +709,7 @@ static void demo_end(void) {
     ui_next_popup(178);
     centre_clear();
     draw_big(CX0 + 58, CY0 + 8, "DEMO", C_RED, C_BLACK);
-    ui_wrap(CY0 + 30, "THANKS FOR PLAYING THE STRONKIE-OPOLY DEMO! THE FULL GAME HAS: 1-4 PLAYERS, NO ROUND LIMIT, SAVE TO FLOPPY, FAST MODE + 30 MIN TIMER, AUCTIONS AND TRADING WITH 3 RIVALS.", C_BLACK, 12);
+    ui_wrap(CY0 + 30, "THANKS FOR PLAYING THE " GAME_NAME " DEMO! THE FULL GAME HAS: 1-4 PLAYERS, NO ROUND LIMIT, SAVE TO FLOPPY, FAST MODE + 30 MIN TIMER, AUCTIONS AND TRADING WITH 3 RIVALS.", C_BLACK, 12);
     {
         Button ok = { 0, 0, 0, 0, "TITLE", 0, 1 };
         ui_layout(&ok, 1, -1);
@@ -735,7 +735,7 @@ void game_main(int loaded) {
 #ifdef BENCH
     { extern void run_bench(void); run_bench(); }
 #endif
-    if (!loaded) ui_message("WELCOME TO STRONKIE-OPOLY! FIRST TO BANKRUPT EVERYONE ELSE WINS.", 0);
+    if (!loaded) ui_message("WELCOME TO " GAME_NAME "! FIRST TO BANKRUPT EVERYONE ELSE WINS.", 0);
     for (;;) {
         p = G.cur;
         if (G.pl[p].type != PT_NONE && !G.pl[p].bankrupt) play_turn(p);

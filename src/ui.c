@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - the centre of the board: messages, buttons, property
+/* Stronkie's Opoly - the centre of the board: messages, buttons, property
    cards, dice, the manage screen (build / sell / mortgage) and trading.
    Joystick: move between buttons, fire = press. Mouse: point and click
    (also on the board squares). Keys: cursor keys, Return/Space, 1-9.

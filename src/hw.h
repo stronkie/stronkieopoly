@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - hardware layer
+/* Stronkie's Opoly - hardware layer
    Created By Mark Stronks, Stronkie Soft (c) 2026 */
 #ifndef HW_H
 #define HW_H

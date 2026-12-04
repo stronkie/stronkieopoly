@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""gen_board.py - STRONKIE-OPOLY V0.2 graphics: the painted 32-colour board.
+"""gen_board.py - Stronkie's Opoly V0.2 graphics: the painted 32-colour board.
 Writes src/boardgfx.c / .h:
   game_pal[32]      the game screen palette (16-31 are also the sprite colours)
   board_img         256x256, 5 planes of 32 bytes per line: wood table, shaded
                     squares, colour bands, pixel-art icons, labels, corners and
                     the centre panel background
-  logo_img          the STRONKIE-OPOLY sign from Mark's banner (centre)
+  logo_img          the Stronkie's Opoly sign from Mark's banner (centre)
   mascot_img        Fluffy Stronkie with the top hat (portrait)
 and build/board_preview.png
 Usage: gen_board.py <banner.png> <outdir>"""

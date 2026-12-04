@@ -18,6 +18,8 @@ void copy_img(const unsigned char *src, int src_w, int src_h, int sx, int sy, in
 void draw_token_big(int x, int y, int token, int body, int scale);
 void fast_copy40(const void *src, void *dst, long srcstride, long rows);
 void fast_fill40(void *dst, long rows, unsigned long val);
+/* "Stronkie's Opoly" in the game font (lowercase letters are codes 128..153) */
+#define GAME_NAME "S\x93\x91\x8e\x8d\x8a\x88\x84'\x92 O\x8f\x8e\x8b\x98"
 void put_mask(int x, int y, const unsigned char *m, int wbytes, int h, int col);
 void dither_rect(int x, int y, int w, int h, int c1, int c2);
 void bevel(int x, int y, int w, int h, int face, int light, int dark);

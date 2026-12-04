@@ -1,4 +1,4 @@
-; STRONKIE-OPOLY - fast 68000 copy/fill helpers (called from C, m68k-linux ABI:
+; Stronkie's Opoly - fast 68000 copy/fill helpers (called from C, m68k-linux ABI:
 ; arguments on the stack, d0-d1/a0-a1 free to use, everything else saved)
 ; Created By Mark Stronks, Stronkie Soft (c) 2026
 

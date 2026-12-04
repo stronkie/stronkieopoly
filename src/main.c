@@ -1,4 +1,4 @@
-/* STRONKIE-OPOLY - Amiga 500 - Created By Mark Stronks, Stronkie Soft (c) 2026
+/* Stronkie's Opoly - Amiga 500 - Created By Mark Stronks, Stronkie Soft (c) 2026
    Start, title screen, player setup, in-game menu, pause, save/load. */
 #include "game.h"
 #include "gfx.h"
