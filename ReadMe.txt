@@ -1,4 +1,4 @@
-STRONKIE-OPOLY  V0.3  (in development)
+STRONKIE-OPOLY  V0.3  (released)
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 The classic property trading board game, set entirely in the Stronkie

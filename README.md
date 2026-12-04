@@ -6,7 +6,7 @@ A Monopoly-style property trading board game set entirely in the Stronkie Univer
 
 - Target: Amiga 500, 68000, Kickstart 3.1 / Workbench 3.1, 1 MB chip RAM
 - Language: C (gcc `-m68000`) + vasm 68000 assembly, see `DESIGN.md`
-- Status: **V0.3 - in development** (itch: free demo + print kit)
+- Status: **V0.3 - released** (itch: full game 2 euro with hard drive + WHDLoad, free demo + print kit)
 
 ## Files
 
