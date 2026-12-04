@@ -41,12 +41,10 @@ Developer mode: CTRL+ALT+D on the title screen; then F1 +500 coins, F2 fixed dic
 
 ## Changelog
 
-### Waiting for the Sunday itch update
+### On itch
 
 #### V0.3 (04-12-2026)
 - All new look: camera view of big street tiles following the tokens, tilted board overview (B / BOARD), picture cards, tumbling dice, hopping 2x tokens, flying coins, house drop, card flip, news ticker, new player panels (faces, counting coins, ownership strip), copper sky; double-buffered animation and 68000 asm drawing routines; WHDLoad 768 KB.
-
-### On itch
 
 #### V0.2 (03-12-2026)
 - All new graphics: a 32-colour painted board (wood table, shaded squares, colour bands, a pixel-art icon on every square), new houses, hotels and owner coins, the STRONKIE-OPOLY sign and a big Fluffy Stronkie in the middle, and shaded buttons, panels, property cards and dice.
