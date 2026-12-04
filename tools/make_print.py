@@ -126,19 +126,21 @@ c.showPage()
 
 # 3 controls
 page('CONTROLS')
-para(c, """Everything happens with the buttons in the middle of the board.
+para(c, """Everything happens with the buttons in the window at the top of the screen.
 
 <b>Joystick</b>: left, right, up, down move between the buttons, FIRE presses the yellow one.<br/>
-<b>Mouse</b>: point at a button and click. On the Manage and Trade screens you can also click a square
-of the board to pick it.<br/>
+<b>Mouse</b>: point at a button and click. Click a street tile to see its card.<br/>
+<b>B</b> or the <b>BOARD</b> button: look at the whole tilted board; any key or fire to go back.<br/>
 <b>Keyboard</b>: cursor keys + RETURN or SPACE; the keys 1 to 9 press button 1 to 9.
 
 <b>P</b> pause &nbsp;&nbsp; <b>ESC</b> menu (resume, save, music, sound, quit to title)<br/>
 <b>M</b> music on/off &nbsp;&nbsp; <b>S</b> sound effects on/off
 
-<b>The screen</b>: the board is always visible. The right side shows every player: token, coins, how
-many properties, jail and Get Out Free cards. The player whose turn it is has a gold frame. At the
-bottom: the round and, in Fast Mode, the timer.""", M, 100 * mm, W - 2 * M, H - 126 * mm)
+<b>The screen</b>: the camera follows the tokens along big street tiles (name, picture, price, owner
+band, houses). The yellow ticker line tells you what happens, with the round or the timer on the right.
+At the bottom every player has a panel: face, coins, jail and Get Out Free cards, and 28 little squares
+that light up for each street, station and utility they own. The player whose turn it is has a gold
+frame. Manage buttons: BUILD, SELL, MORT (mortgage), REPAY (pay off a mortgage).""", M, 100 * mm, W - 2 * M, H - 126 * mm)
 shot('02_buy_street.png', M + 8 * mm, 22 * mm, W - 2 * M - 16 * mm)
 c.showPage()
 

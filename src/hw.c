@@ -34,13 +34,15 @@ static u8 taken;
 
 /* chip memory */
 static u8 screen_mem[PLANE * 5] __attribute__((section(".bss.chip"), aligned(8)));
-static u16 cop_game[160] __attribute__((section(".bss.chip"), aligned(4)));
+static u8 back_mem[PLANE * 5] __attribute__((section(".bss.chip"), aligned(8)));
+static u16 cop_game[1400] __attribute__((section(".bss.chip"), aligned(4)));
 static u16 cop_title[160] __attribute__((section(".bss.chip"), aligned(4)));
 #define SPRW (2 + TOKEN_H * 2 + 2)
 static u16 spr_mem[8][SPRW] __attribute__((section(".bss.chip"), aligned(4)));
 static u16 spr_empty[4] __attribute__((section(".bss.chip"), aligned(4)));
 
-Surface scr_game, scr_title, *surf;
+Surface scr_game, scr_title, scr_back, *surf;
+static u16 *copbpl_game;
 
 short MouseX = 160, MouseY = 128;
 u8 mouse_moved;
@@ -59,13 +61,21 @@ extern void sound_tick(void);
 extern void frame_hook(void);
 
 void *memset(void *d, int c, unsigned long n) { u8 *p = d; while (n--) *p++ = c; return d; }
-void *memcpy(void *d, const void *s, unsigned long n) { u8 *p = d; const u8 *q = s; while (n--) *p++ = *q++; return d; }
 int strlen(const char *s) { int n = 0; while (*s++) n++; return n; }
 
 #define game_pal game_pal32
 
 static u16 *copsprites_game, *copcols_game;
 
+static u8 cop_sky;
+static u16 sky_col(int y) {
+    /* the copper sky behind the view, the ticker and the HUD (colour 16) */
+    static const u16 top[8] = { 0x102, 0x113, 0x214, 0x325, 0x436, 0x546, 0x755, 0x964 };
+    if (y < 96) return top[(y * 8) / 96];
+    if (y < 186) return 0x421;
+    if (y < 196) return 0x112;
+    return 0x223;
+}
 static u16 *cop_common(u16 *c, int np, u8 **planes, u16 **sprp, u16 **colp, const u16 *pal) {
     int i;
     *c++ = 0x100; *c++ = (np << 12) | 0x200;
@@ -77,6 +87,7 @@ static u16 *cop_common(u16 *c, int np, u8 **planes, u16 **sprp, u16 **colp, cons
     *c++ = 0x94; *c++ = 0xd0;
     *c++ = 0x108; *c++ = 0;
     *c++ = 0x10a; *c++ = 0;
+    if (cop_sky) copbpl_game = c;
     for (i = 0; i < np; i++) {
         u32 a = (u32)planes[i];
         *c++ = 0xe0 + i * 4; *c++ = a >> 16;
@@ -90,6 +101,28 @@ static u16 *cop_common(u16 *c, int np, u8 **planes, u16 **sprp, u16 **colp, cons
     }
     *colp = c;
     for (i = 0; i < 32; i++) { *c++ = 0x180 + i * 2; *c++ = pal[i]; }
+    if (cop_sky) {
+        u16 last = 0xffff;
+        for (i = 0; i < 256; i++) {
+            int v = 0x2c + i;
+            u16 col = sky_col(i);
+            if (i == 0) { pal = pal; }
+            if (col == last && i != 0) continue;
+            if (v == 0x100) { *c++ = 0xffdf; *c++ = 0xfffe; }
+            if (v > 0xff && last != 0xffff && ((0x2c + i - 1) <= 0xff)) { *c++ = 0xffdf; *c++ = 0xfffe; }
+            *c++ = ((v & 0xff) << 8) | 0x07; *c++ = 0xfffe;
+            *c++ = 0x1a0; *c++ = col;
+            if (i == 186) {   /* the ticker + HUD always come from the front screen */
+                int k;
+                for (k = 0; k < np; k++) {
+                    u32 a = (u32)planes[k] + 186 * 40;
+                    *c++ = 0xe0 + k * 4; *c++ = a >> 16;
+                    *c++ = 0xe2 + k * 4; *c++ = a & 0xffff;
+                }
+            }
+            last = col;
+        }
+    }
     *c++ = 0xffff; *c++ = 0xfffe;
     return c;
 }
@@ -99,9 +132,13 @@ static void build_coppers(void) {
     int i;
     for (i = 0; i < 5; i++) scr_game.pl[i] = screen_mem + i * PLANE;
     scr_game.np = 5;
+    for (i = 0; i < 5; i++) scr_back.pl[i] = back_mem + i * PLANE;
+    scr_back.np = 5;
     for (i = 0; i < 5; i++) scr_title.pl[i] = (u8 *)title_planes + i * PLANE;
     scr_title.np = 5;
+    cop_sky = 1;
     cop_common(cop_game, 5, scr_game.pl, &copsprites_game, &copcols_game, game_pal);
+    cop_sky = 0;
     cop_common(cop_title, 5, scr_title.pl, &sp, &cp, title_pal);
     /* game sprites: all 8 have their own buffer */
     for (i = 0; i < 8; i++) {
@@ -115,7 +152,17 @@ static void build_coppers(void) {
 
 void set_palette_game(void) { int i; for (i = 0; i < 32; i++) copcols_game[i * 2 + 1] = game_pal[i]; }
 
+/* which buffer the view (lines 0-185) shows: 0 front, 1 back */
+void view_show(int back) {
+    int i;
+    for (i = 0; i < 5; i++) {
+        u32 a = (u32)(back ? scr_back.pl[i] : scr_game.pl[i]);
+        copbpl_game[i * 4 + 1] = a >> 16;
+        copbpl_game[i * 4 + 3] = a & 0xffff;
+    }
+}
 void show_game_screen(void) {
+    view_show(0);
     surf = &scr_game;
     CUSTOML(0x80) = (u32)cop_game;
     CUSTOMW(0x88) = 0;
@@ -246,6 +293,11 @@ void sprite_set_token(int spr, int token) {
     int i;
     for (i = 0; i < TOKEN_H * 2; i++) s[i] = g[i];
     s[TOKEN_H * 2] = 0; s[TOKEN_H * 2 + 1] = 0;
+}
+void sprite_set_gfx(int spr, const u16 *g) {
+    u16 *s = spr_mem[spr] + 2;
+    int i;
+    for (i = 0; i < TOKEN_H * 2; i++) s[i] = g[i];
 }
 void pointer_show(int on) { ptr_on = on; sprite_pos(0, MouseX, MouseY); }
 

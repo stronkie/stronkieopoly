@@ -26,6 +26,7 @@ int poll_global(void) {
     if (k < 0) return -1;
     if (k == K_P && in_game && !in_menu) { pause_screen(); return -1; }
     if (k == K_ESC && in_game && !in_menu) { ingame_menu(); return -1; }
+    if (k == K_B && in_game && !in_menu) { view_peek(); return -1; }
     if (k == K_M) { music_on ^= 1; return -1; }
     if (k == K_S && !in_menu) { sfx_on ^= 1; return -1; }
     return k;

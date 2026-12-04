@@ -1,4 +1,4 @@
-STRONKIE-OPOLY  V0.2  (in development)
+STRONKIE-OPOLY  V0.3  (in development)
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 The classic property trading board game, set entirely in the Stronkie
@@ -24,8 +24,10 @@ PLAYERS
 
 CONTROLS
   Joystick: left/right/up/down = move between the buttons, FIRE = press
-  Mouse: point and click on a button, or click a square of the board
-         (Manage and Trade screens)
+  Mouse: point and click on a button, or click a street in the view to
+         see its card
+  B or the BOARD button: look at the whole (tilted) board, any key/fire
+         to go back
   Keys: cursor keys + RETURN/SPACE, 1-9 = press button 1-9
         P = pause       ESC = menu (resume, save, music, sound, quit to title)
         M = music on/off   S = sound effects on/off
@@ -66,7 +68,27 @@ TESTERS WANTED
   or on the Stronkie Soft Discord. Testers who agree are named in the
   credits.
 
+THE SCREEN
+  Top: the camera follows the tokens along big street tiles (full name,
+  picture, price, owner band, houses). Middle: the ticker line with the
+  latest news, the round or the timer. Bottom: one panel per player with
+  face, coins (they count up and down), and 28 little squares showing
+  which streets, stations and utilities they own.
+  Manage screen buttons: < > BUILD SELL MORT (mortgage) REPAY (pay off the
+  mortgage) DONE.
+
 CHANGELOG
+  V0.3 (04-12-2026) - all new look: a camera view of big street tiles
+                      that follows the tokens, a tilted board overview
+                      (B key / BOARD button), a picture card for every
+                      street, tumbling dice, 2x tokens that hop with a
+                      shadow, flying coins, houses that drop onto the
+                      street, cards that flip over, a news ticker instead
+                      of message boxes for the CPU players, new player
+                      panels with faces, counting coins and an ownership
+                      strip, a copper sky. Double-buffered animation and
+                      new 68000 assembly drawing routines for speed.
+                      WHDLoad now uses 768 KB chip memory.
   V0.2 (03-12-2026) - all new graphics: a 32-colour painted board with a
                       wood table, shaded squares and colour bands, a
                       pixel-art icon on every square, new houses, hotels

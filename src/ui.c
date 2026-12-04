@@ -7,40 +7,26 @@
 #include "gfx.h"
 #include "sound.h"
 #include "boardgfx.h"
+#include "v3gfx.h"
 
 int sel_sq = -1;
-#define HEAD_Y (CY0 + 3)
-#define BODY_Y (CY0 + 24)
-#define BTN_BOTTOM (CY0 + CWID - 3)
+#define HEAD_Y (CY0 + 4)
+#define BODY_Y (CY0 + 20)
+#define BTN_BOTTOM (CY0 + popup_h - 4)
 
 extern int poll_global(void);
 extern void dev_key(int k);
 
-void centre_clear(void) {
-    copy_img(board_img, 256, 256, CX0, CY0, CX0, CY0, CWID, CWID);
-}
+static int next_popup = CHT;
+void ui_next_popup(int h) { next_popup = h; }
+void centre_clear(void) { popup_open(next_popup); next_popup = CHT; }
 void centre_logo(int y) {
-    fill_rect(CX0 + 8, y - 2, LOGO_W + 4, LOGO_H + 4, C_BLACK);
-    copy_img(logo_img, LOGO_W, LOGO_H, 0, 0, 40, y, LOGO_W, LOGO_H);
-}
-
-static void die(int x, int y, int v) {
-    /* 3x3 grid: bit (r*3+c) */
-    static const u16 grid[7] = { 0, 0x010, 0x101, 0x111, 0x145, 0x155, 0x16d };
-    int r, c;
-    fill_rect(x + 2, y + 2, 15, 15, C_DKBR);
-    fill_rect(x + 1, y, 14, 16, C_BLACK);
-    fill_rect(x, y + 1, 16, 14, C_BLACK);
-    fill_rect(x + 1, y + 1, 14, 14, C_WHITE);
-    fill_rect(x + 2, y + 13, 13, 2, C_CREAM);
-    fill_rect(x + 14, y + 2, 1, 12, C_CREAM);
-    if (v < 1 || v > 6) return;
-    for (r = 0; r < 3; r++) for (c = 0; c < 3; c++)
-        if (grid[v] & (1 << (r * 3 + c))) fill_rect(x + 3 + c * 4, y + 3 + r * 4, 2, 2, v == 1 ? C_RED : C_BLACK);
+    fill_rect(CX0 + 70, y - 2, LOGO_W + 4, LOGO_H + 4, C_BLACK);
+    copy_img(logo_img, LOGO_W, LOGO_H, 0, 0, 80, y, LOGO_W, LOGO_H);
 }
 void dice_draw(int a, int b) {
-    die(CX0 + CWID - 42, HEAD_Y, a);
-    die(CX0 + CWID - 22, HEAD_Y, b);
+    die_at(272, HEAD_Y - 1, a, 0);
+    die_at(288, HEAD_Y - 1, b, 0);
 }
 
 /* top line: whose turn + the dice */
@@ -49,34 +35,29 @@ static void centre_head(void) {
     char b[24];
     centre_clear();
     if (!in_game) return;
-    bevel(CX0 + 4, HEAD_Y - 1, CWID - 8, 20, C_SLATE, 3, C_DSLATE);
-    draw_token_icon(CX0 + 7, HEAD_Y + 2, G.pl[p].token, player_col[p]);
+    bevel(CX0 + 4, HEAD_Y - 1, CWID - 48, 13, C_SLATE, 3, C_DSLATE);
+    fill_rect(CX0 + 6, HEAD_Y + 1, 9, 9, C_BLACK); fill_rect(CX0 + 7, HEAD_Y + 2, 7, 7, player_col[p]);
     sfmt(b, "%s'S TURN", player_name[p]);
-    draw_text_shadow(CX0 + 25, HEAD_Y + 5, b, C_WHITE, C_BLACK);
+    draw_text_shadow(CX0 + 20, HEAD_Y + 2, b, C_WHITE, C_BLACK);
     dice_draw(G.dice[0], G.dice[1]);
 }
 
 void ui_head(void) { centre_head(); }
 
-void centre_idle(void) {
-    centre_clear();
-    centre_logo(CY0 + 30);
-    draw_token_big(CX0 + 66, CY0 + 64, 0, C_LBLUE, 4);
-    draw_text_c(CX0 + CWID / 2, CY0 + 130, "STRONKIE SOFT 2026", C_DKBR, -1);
-    if (in_game) dice_draw(G.dice[0], G.dice[1]);
-}
+void centre_idle(void) { popup_close(); camera_render(); }
 
 /* word wrap, centred, 21 columns, 9 pixel lines; returns the next y */
+int wrap_cols = 36, wrap_cx = CX0 + CWID / 2;
 static int wrap(int y, const char *s, int col, int maxlines, int draw) {
-    char line[24];
+    char line[40];
     int n = 0;
     while (*s && n < maxlines) {
         int len = 0, brk = -1;
-        while (s[len] && s[len] != '\n' && len < 21) { if (s[len] == ' ') brk = len; len++; }
+        while (s[len] && s[len] != '\n' && len < wrap_cols) { if (s[len] == ' ') brk = len; len++; }
         if (s[len] && s[len] != '\n' && s[len] != ' ' && brk > 0) len = brk;
         memcpy(line, s, len); line[len] = 0;
         str_upper(line);
-        if (draw) draw_text_c(CX0 + CWID / 2, y, line, col, -1);
+        if (draw) draw_text_c(wrap_cx, y, line, col, -1);
         y += 9; n++;
         s += len;
         while (*s == ' ') s++;
@@ -88,9 +69,9 @@ void ui_wrap(int y, const char *s, int col, int maxlines) { wrap(y, s, col, maxl
 
 /* ---------------- buttons ---------------- */
 void ui_layout(Button *b, int n, int y) {
-    int i, rows = 1, rw = 0, start = 0, gap = 4, maxw = CWID - 12;
+    int i, rows = 1, rw = 0, start = 0, gap = 3, maxw = CWID - 10;
     int ws[12];
-    for (i = 0; i < n; i++) { ws[i] = strlen(b[i].label) * 8 + 10; if (ws[i] < 28) ws[i] = 28; }
+    for (i = 0; i < n; i++) { ws[i] = strlen(b[i].label) * 8 + 8; if (ws[i] < 26) ws[i] = 26; }
     /* count rows */
     for (i = 0; i < n; i++) { if (rw + ws[i] > maxw && rw) { rows++; rw = 0; } rw += ws[i] + gap; }
     if (y < 0) y = BTN_BOTTOM - rows * 19 + 3;
@@ -108,14 +89,7 @@ void ui_layout(Button *b, int n, int y) {
 
 static void btn_draw(Button *b, int focus) { draw_button(b->x, b->y, b->w, b->h, b->label, !b->on ? 0 : focus ? 2 : 1); }
 
-static int point_sq(int x, int y) {
-    int i, sx, sy, w, h;
-    for (i = 0; i < 40; i++) {
-        square_rect(i, &sx, &sy, &w, &h);
-        if (x >= sx && x < sx + w && y >= sy && y < sy + h) return i;
-    }
-    return -1;
-}
+static int point_sq(int x, int y) { return camera_hit(x, y); }
 
 int ui_run(Button *b, int n, int flags, int focus) {
     int i, k;
@@ -172,10 +146,13 @@ void ai_wait(int frames) {
 
 int ui_message(const char *s, int human) {
     Button ok = { 0, 0, 0, 0, "OK", 0, 1 };
+    if (!*s) return 0;
+    ticker(s);
+    if (!human) { popup_close(); ai_wait(any_human() ? 55 : 30); return 0; }
     centre_head();
-    wrap(BODY_Y + 10, s, C_BLACK, 10, 1);
-    if (human) { ui_layout(&ok, 1, -1); ui_run(&ok, 1, 0, 0); }
-    else ai_wait(any_human() ? 70 : 40);
+    wrap(BODY_Y + 8, s, C_BLACK, 5, 1);
+    ui_layout(&ok, 1, -1); ui_run(&ok, 1, 0, 0);
+    popup_close();
     return 0;
 }
 
@@ -183,71 +160,64 @@ int ui_ask(const char *s, const char *a, const char *bl) {
     Button b[2] = { { 0, 0, 0, 0, 0, 0, 1 }, { 0, 0, 0, 0, 0, 1, 1 } };
     b[0].label = a; b[1].label = bl;
     centre_head();
-    wrap(BODY_Y + 10, s, C_BLACK, 10, 1);
+    wrap(BODY_Y + 8, s, C_BLACK, 5, 1);
     ui_layout(b, 2, -1);
     return ui_run(b, 2, 0, 0);
 }
 
-/* the property card in the body of the centre */
+/* the property card: its picture, name band and the rents, in the popup */
 void show_card(int sq, int owner_line) {
     const Square *s = &board[sq];
-    char b[32];
-    int y = BODY_Y, x0 = CX0 + 10, x1 = CX0 + CWID - 10, i;
-    int band = s->type == SQ_PROP ? group_col[s->group] : C_SLATE;
+    char b[40], name[40];
+    int band = s->type == SQ_PROP ? group_col[s->group] : C_SLATE, i;
     int fg = (band == C_YELLOW || band == C_LBLUE || band == C_PINK || band == C_ORANGE) ? C_BLACK : C_WHITE;
-    char name[32];
-    fill_rect(x0 + 1, y + 1, x1 - x0 + 4, 116, C_DKBR);
-    fill_rect(x0 - 2, y - 2, x1 - x0 + 4, 116, C_WHITE);
-    fill_rect(x0 - 1, y + 66, x1 - x0 + 2, 47, C_CREAM);
-    frame_rect(x0 - 2, y - 2, x1 - x0 + 4, 116, C_BLACK);
-    fill_rect(x0, y, x1 - x0, 20, band);
-    dither_rect(x0, y, x1 - x0, 3, band, C_WHITE);
-    fill_rect(x0, y, x1 - x0, 3, band);
-    frame_rect(x0, y, x1 - x0, 20, C_BLACK);
+    int x = CX0 + 80, y = BODY_Y;
+    /* name band over the header */
+    fill_rect(CX0 + 4, HEAD_Y - 1, CWID - 52, 13, C_BLACK);
+    fill_rect(CX0 + 5, HEAD_Y, CWID - 54, 11, band);
     memcpy(name, s->name, strlen(s->name) + 1);
     str_upper(name);
-    if (strlen(name) <= 19) draw_text_c((x0 + x1) / 2, y + 6, name, fg, -1);
-    else {
-        int cut = 19;
-        while (cut > 0 && name[cut] != ' ') cut--;
-        name[cut] = 0;
-        draw_text_c((x0 + x1) / 2, y + 2, name, fg, -1);
-        draw_text_c((x0 + x1) / 2, y + 11, name + cut + 1, fg, -1);
-    }
-    y += 22;
+    draw_text_c(CX0 + 4 + (CWID - 52) / 2, HEAD_Y + 2, name, fg, -1);
+    /* picture */
+    fill_rect(CX0 + 7, y + 1, PIC_W + 2, PIC_H + 2, C_BLACK);
+    copy_img(pic_img + (long)sq * PIC_BYTES, PIC_W, PIC_H, 0, 0, CX0 + 8, y, PIC_W, PIC_H);
     memcpy(name, s->game, strlen(s->game) + 1);
     str_upper(name);
-    draw_mini_c((x0 + x1) / 2, y, name, C_GREY);
-    y += 8;
-#define LINE(l, v) do { draw_text(x0 + 2, y, l, C_BLACK, -1); sfmt(b, "%d", (int)(v)); draw_text(x1 - 2 - strlen(b) * 8, y, b, C_BLACK, -1); y += 9; } while (0)
     if (s->type == SQ_PROP) {
-        LINE("RENT", s->rent[0]);
-        for (i = 1; i <= 4; i++) { sfmt(b, "%d HOUSE%s", i, i > 1 ? "S" : ""); draw_text(x0 + 2, y, b, C_BLACK, -1); sfmt(b, "%d", s->rent[i]); draw_text(x1 - 2 - strlen(b) * 8, y, b, C_BLACK, -1); y += 9; }
-        LINE("HOTEL", s->rent[5]);
-        LINE("HOUSE COST", s->hcost);
+        static const char *const lab[8] = { "RENT", "1 HOUSE", "2 HOUSES", "3 HOUSES", "4 HOUSES", "HOTEL", "HOUSE", "MORTG." };
+        for (i = 0; i < 8; i++) {
+            int cx = x + (i / 4) * 108, cy = y + (i % 4) * 10, v = i < 6 ? s->rent[i] : i == 6 ? s->hcost : s->price / 2;
+            if (G.houses[sq] == i && i < 6 && G.owner[sq] >= 0) fill_rect(cx - 2, cy - 1, 104, 10, C_PYEL);
+            draw_text(cx, cy, lab[i], C_BLACK, -1);
+            sfmt(b, "%d", v);
+            draw_text(cx + 100 - strlen(b) * 8, cy, b, C_DKBR, -1);
+        }
     } else if (s->type == SQ_STATION) {
-        LINE("1 STATION", 25); LINE("2 STATIONS", 50); LINE("3 STATIONS", 100); LINE("4 STATIONS", 200);
+        static const short st[4] = { 25, 50, 100, 200 };
+        for (i = 0; i < 4; i++) { sfmt(b, "%d STATION%s", i + 1, i ? "S" : ""); draw_text(x, y + i * 10, b, C_BLACK, -1); sfmt(b, "%d", st[i]); draw_text(x + 100 - strlen(b) * 8, y + i * 10, b, C_DKBR, -1); }
+        sfmt(b, "%d", s->price / 2); draw_text(x + 108, y, "MORTG.", C_BLACK, -1); draw_text(x + 208 - strlen(b) * 8, y, b, C_DKBR, -1);
     } else if (s->type == SQ_UTIL) {
-        draw_text(x0 + 2, y, "1 OWNED: DICEx4", C_BLACK, -1); y += 9;
-        draw_text(x0 + 2, y, "2 OWNED: DICEx10", C_BLACK, -1); y += 18;
+        draw_text(x, y, "1 OWNED: DICE x4", C_BLACK, -1);
+        draw_text(x, y + 10, "2 OWNED: DICE x10", C_BLACK, -1);
+        sfmt(b, "MORTGAGE %d", s->price / 2); draw_text(x, y + 20, b, C_BLACK, -1);
+    } else {
+        ui_wrap(y + 10, name, C_BLACK, 2);
     }
     if (s->type == SQ_PROP || s->type == SQ_STATION || s->type == SQ_UTIL) {
-        LINE("MORTGAGE", s->price / 2);
+        draw_mini(x, y + 42, name, C_GREY);
         if (owner_line) {
             int o = G.owner[sq];
             if (o < 0) sfmt(b, "FOR SALE: %d", s->price);
-            else sfmt(b, "OWNER %s%s", player_name[o], G.mortg[sq] ? " (MORTG)" : "");
-            draw_text_c((x0 + x1) / 2, y, b, o < 0 ? C_DBLUE : player_col[o] == C_YELLOW ? C_WOOD : player_col[o], -1);
+            else if (G.mortg[sq]) sfmt(b, "MORTG: %s", player_name[o]);
+            else sfmt(b, "OWNER %s", player_name[o]);
+            draw_text(x + 104, y + 40, b, o < 0 ? C_DBLUE : player_col[o] == C_YELLOW ? C_WOOD : player_col[o], -1);
         }
     }
-#undef LINE
 }
 
 void highlight_square(int sq) {
-    int x, y, w, h;
-    if (sel_sq >= 0) { square_rect(sel_sq, &x, &y, &w, &h); xor_frame(x + 1, y + 1, w - 2, h - 2, 15, 2); }
     sel_sq = sq;
-    if (sq >= 0) { square_rect(sq, &x, &y, &w, &h); xor_frame(x + 1, y + 1, w - 2, h - 2, 15, 2); }
+    if (sq >= 0) camera_goto(sq, 1); else camera_render();
 }
 
 /* ---------------- manage: build / sell / mortgage ---------------- */
@@ -263,21 +233,17 @@ static int next_owned(int p, int from, int dir) {
 void manage_screen(int p, long owe) {
     Button b[8] = {
         { 0, 0, 0, 0, "<", 0, 1 }, { 0, 0, 0, 0, ">", 1, 1 }, { 0, 0, 0, 0, "BUILD", 2, 1 }, { 0, 0, 0, 0, "SELL", 3, 1 },
-        { 0, 0, 0, 0, "MORTG", 4, 1 }, { 0, 0, 0, 0, "UNMRT", 5, 1 }, { 0, 0, 0, 0, "DONE", 6, 1 }, { 0, 0, 0, 0, "BUST", 7, 1 } };
+        { 0, 0, 0, 0, "MORT", 4, 1 }, { 0, 0, 0, 0, "REPAY", 5, 1 }, { 0, 0, 0, 0, "DONE", 6, 1 }, { 0, 0, 0, 0, "BUST", 7, 1 } };
     int nb = owe ? 8 : 7, sq = next_owned(p, G.pl[p].pos, 1), focus = 1, r;
     char t[40];
-    if (owe) b[6].label = "PAY";
+    if (owe) { b[6].label = "PAY"; b[2].label = "-"; b[5].label = "-"; }
     for (;;) {
+        highlight_square(sq);
         centre_head();
         if (sq < 0) {
             wrap(BODY_Y + 10, "YOU HAVE NO PROPERTIES YET.", C_BLACK, 3, 1);
         } else show_card(sq, 1);
-        if (owe) {
-            sfmt(t, "OWE %l  CASH %l", owe, G.pl[p].money);
-            fill_rect(CX0 + 4, BODY_Y + 112, CWID - 8, 9, C_MINT);
-            draw_text_c(CX0 + CWID / 2, BODY_Y + 112, t, C_RED, -1);
-        }
-        highlight_square(sq);
+        if (owe) { sfmt(t, "OWE %l  CASH %l", owe, G.pl[p].money); ticker(t); }
         b[0].on = b[1].on = sq >= 0;
         b[2].on = sq >= 0 && can_build(p, sq) && !owe;
         b[3].on = sq >= 0 && can_sell(p, sq);
@@ -296,7 +262,7 @@ void manage_screen(int p, long owe) {
         case 3: do_sell(sq); sfx(FX_COIN); break;
         case 4: do_mortgage(sq); sfx(FX_COIN); break;
         case 5: do_unmortgage(sq); sfx(FX_PAY); break;
-        case 6: case 7: highlight_square(-1); draw_player_box(p); return;
+        case 6: case 7: highlight_square(-1); popup_close(); draw_player_box(p); return;
         }
         draw_player_box(p);
     }
@@ -326,16 +292,20 @@ static void list_props(char *d, u32 mask) {
 
 void trade_summary(int y, int a, int b, u32 give, u32 get, long money) {
     char buf[200], t[40];
-    sfmt(t, "%s GIVES:", player_name[a]);
-    draw_text_c(CX0 + CWID / 2, y, t, player_col[a] == C_YELLOW ? C_WOOD : player_col[a], -1); y += 9;
-    list_props(buf, give); y = wrap(y, buf, C_BLACK, 3, 1);
-    sfmt(t, "%s GIVES:", player_name[b]);
-    draw_text_c(CX0 + CWID / 2, y, t, player_col[b] == C_YELLOW ? C_WOOD : player_col[b], -1); y += 9;
-    list_props(buf, get); y = wrap(y, buf, C_BLACK, 3, 1);
+    int lx = CX0 + CWID / 4 + 2, rx = CX0 + CWID * 3 / 4 - 2;
+    fill_rect(CX0 + CWID / 2, y, 1, 28, C_MSHADE);
+    sfmt(t, "%s GIVES", player_name[a]);
+    draw_text_c(lx, y, t, player_col[a] == C_YELLOW ? C_WOOD : player_col[a], -1);
+    sfmt(t, "%s GIVES", player_name[b]);
+    draw_text_c(rx, y, t, player_col[b] == C_YELLOW ? C_WOOD : player_col[b], -1);
+    wrap_cols = 17;
+    wrap_cx = lx; list_props(buf, give); wrap(y + 10, buf, C_BLACK, 2, 1);
+    wrap_cx = rx; list_props(buf, get); wrap(y + 10, buf, C_BLACK, 2, 1);
+    wrap_cols = 36; wrap_cx = CX0 + CWID / 2;
     if (money > 0) sfmt(t, "+ %s PAYS %l", player_name[a], money);
     else if (money < 0) sfmt(t, "+ %s PAYS %l", player_name[b], -money);
     else t[0] = 0;
-    draw_text_c(CX0 + CWID / 2, y, t, C_DBLUE, -1);
+    draw_text_c(CX0 + CWID / 2, y + 30, t, C_DBLUE, -1);
 }
 
 static void do_trade(int a, int b, u32 give, u32 get, long money) {
@@ -343,10 +313,11 @@ static void do_trade(int a, int b, u32 give, u32 get, long money) {
     for (i = 0; i < 28; i++) {
         if (give & (1UL << i)) G.owner[own_sq[i]] = b;
         if (get & (1UL << i)) G.owner[own_sq[i]] = a;
-        if ((give | get) & (1UL << i)) draw_square(own_sq[i]);
     }
     G.pl[a].money -= money;
     G.pl[b].money += money;
+    if (money) coin_fly(money > 0 ? a : b, money > 0 ? b : a);
+    camera_render();
     draw_player_box(a); draw_player_box(b);
 }
 
@@ -358,7 +329,7 @@ int trade_offer_to(int from, int to, u32 give, u32 get, long money) {
         centre_head();
         sfmt(t, "%s: TRADE OFFER", player_name[to]);
         draw_text_c(CX0 + CWID / 2, BODY_Y, t, C_BLACK, -1);
-        trade_summary(BODY_Y + 12, from, to, give, get, money);
+        trade_summary(BODY_Y + 10, from, to, give, get, money);
         ui_layout(b, 2, -1);
         ok = ui_run(b, 2, 0, 1) == 0;
     } else {
@@ -394,6 +365,7 @@ void trade_screen(int p) {
     if (partner < 0) return;
     for (i = 0; i < 40; i++) if (tradable(i, p, partner)) { cur = i; break; }
     for (;;) {
+        highlight_square(cur);
         centre_head();
         if (cur >= 0) {
             char nm[32];
@@ -402,8 +374,7 @@ void trade_screen(int p) {
             if (strlen(nm) > 21) nm[21] = 0;
             draw_text_c(CX0 + CWID / 2, BODY_Y, nm, ((own_idx[cur] >= 0 && (((give | get) >> own_idx[cur]) & 1))) ? C_RED : C_DBLUE, -1);
         } else draw_text_c(CX0 + CWID / 2, BODY_Y, "NOTHING TO TRADE", C_BLACK, -1);
-        trade_summary(BODY_Y + 12, p, partner, give, get, money);
-        highlight_square(cur);
+        trade_summary(BODY_Y + 10, p, partner, give, get, money);
         b[0].on = b[1].on = b[2].on = cur >= 0;
         b[5].on = (give || get || money) && (money <= 0 || G.pl[p].money >= money) && (money >= 0 || G.pl[partner].money >= -money);
         ui_layout(b, 7, -1);
@@ -419,8 +390,8 @@ void trade_screen(int p) {
             if (G.owner[cur] == p) give ^= m; else get ^= m;
         } else if (r == 3) money += 50;
         else if (r == 4) money -= 50;
-        else if (r == 5) { highlight_square(-1); trade_offer_to(p, partner, give, get, money); return; }
-        else if (r == 6) { highlight_square(-1); return; }
+        else if (r == 5) { highlight_square(-1); trade_offer_to(p, partner, give, get, money); popup_close(); return; }
+        else if (r == 6) { highlight_square(-1); popup_close(); return; }
         sfmt(t, "");
     }
 }

@@ -6,6 +6,7 @@
 
 static const u8 lmask[8] = {0xff, 0x7f, 0x3f, 0x1f, 0x0f, 0x07, 0x03, 0x01};
 
+void fill_core(u8 *dst, long rows, long inner, long m0, long m1, long on);
 void fill_rect(int x, int y, int w, int h, int col) {
     int p, r, x2, b0, b1, b;
     u8 m0, m1;
@@ -20,19 +21,13 @@ void fill_rect(int x, int y, int w, int h, int col) {
     m0 = lmask[x & 7];
     m1 = (u8)(0xff << (7 - (x2 & 7)));
     if (b0 == b1) { m0 &= m1; }
-    for (p = 0; p < surf->np; p++) {
-        u8 *row = surf->pl[p] + y * ROWB;
-        int on = (col >> p) & 1;
-        for (r = 0; r < h; r++, row += ROWB) {
-            if (b0 == b1) {
-                if (on) row[b0] |= m0; else row[b0] &= ~m0;
-            } else {
-                if (on) row[b0] |= m0; else row[b0] &= ~m0;
-                for (b = b0 + 1; b < b1; b++) row[b] = on ? 0xff : 0;
-                if (on) row[b1] |= m1; else row[b1] &= ~m1;
-            }
-        }
+    if (x == 0 && w == SCR_W) {
+        for (p = 0; p < surf->np; p++) fast_fill40(surf->pl[p] + y * ROWB, h, (col >> p) & 1 ? 0xffffffffUL : 0);
+        return;
     }
+    for (p = 0; p < surf->np; p++)
+        fill_core(surf->pl[p] + y * ROWB + b0, h, b0 == b1 ? 0 : b1 - b0 - 1, m0, b0 == b1 ? 0 : m1, (col >> p) & 1);
+    (void)r; (void)b;
 }
 
 void xor_rect(int x, int y, int w, int h, int mask) {
@@ -189,6 +184,21 @@ void copy_img(const u8 *src, int src_w, int src_h, int sx, int sy, int dx, int d
     int p, r, b0 = dx >> 3, b1 = (dx + w - 1) >> 3, sb0 = sx >> 3, sw = src_w >> 3, b;
     u8 m0 = 0xff >> (dx & 7), m1 = (u8)(0xff << (7 - ((dx + w - 1) & 7)));
     if (b0 == b1) m0 &= m1;
+    if (!(dx & 15) && !(w & 15) && !(sx & 15) && !(sw & 1)) {
+        /* fast path: whole words */
+        int nl = w >> 5, nw = (w >> 4) & 1;
+        for (p = 0; p < surf->np && p < 5; p++) {
+            const u8 *s = src + (long)p * sw * src_h + (long)sy * sw + sb0;
+            u8 *d = surf->pl[p] + dy * ROWB + b0;
+            for (r = 0; r < h; r++, s += sw, d += ROWB) {
+                const u32 *ls = (const u32 *)s;
+                u32 *ld = (u32 *)d;
+                for (b = 0; b < nl; b++) *ld++ = *ls++;
+                if (nw) *(u16 *)ld = *(const u16 *)ls;
+            }
+        }
+        return;
+    }
     for (p = 0; p < surf->np && p < 5; p++) {
         const u8 *s = src + (long)p * sw * src_h + (long)sy * sw + sb0;
         u8 *d = surf->pl[p] + dy * ROWB + b0;
@@ -210,6 +220,25 @@ void draw_token_big(int x, int y, int token, int body, int scale) {
             int v = ((a >> (15 - c)) & 1) | (((b >> (15 - c)) & 1) << 1);
             if (v) fill_rect(x + c * scale, y + r * scale, scale, scale, v == 1 ? 0 : v == 2 ? 1 : body);
         }
+    }
+}
+
+/* a 1 bit mask (wbytes per line) drawn in one colour at any x */
+void put_mask(int x, int y, const u8 *m, int wbytes, int h, int col) {
+    int p, r, b, sh = x & 7, bx = x >> 3;
+    for (r = 0; r < h; r++) {
+        int yy = y + r;
+        if ((unsigned)yy >= SCR_H) { m += wbytes; continue; }
+        for (b = 0; b <= wbytes; b++) {
+            u8 v = (b < wbytes ? m[b] >> sh : 0) | (b > 0 && sh ? (u8)(m[b - 1] << (8 - sh)) : 0);
+            int xx = bx + b;
+            if (!v || xx < 0 || xx >= ROWB) continue;
+            for (p = 0; p < surf->np; p++) {
+                u8 *d = surf->pl[p] + yy * ROWB + xx;
+                if ((col >> p) & 1) *d |= v; else *d &= ~v;
+            }
+        }
+        m += wbytes;
     }
 }
 

@@ -4,7 +4,7 @@
 #define GAME_H
 #include "hw.h"
 
-#define VERSION "V0.2"
+#define VERSION "V0.3"
 #ifdef DEMO
 #define EDITION "DEMO"
 #else
@@ -61,16 +61,19 @@ typedef struct {
 extern Game G;
 #define SAVE_MAGIC 0x53544f31   /* 'STO1' */
 
-/* board geometry */
-#define BX 0
-#define BY 4
-#define CORNER 34
-#define CELL 20
-#define CX0 34          /* centre panel */
-#define CY0 38
-#define CWID 180
-#define PANEL_X 256
+/* screen layout (V0.3) */
+#define VIEW_H 186
+#define LANE_Y 50
+#define STRIP_Y 98
+#define TICK_Y 186
+#define HUD_Y 196
+#define CX0 8           /* the popup window */
+#define CY0 4
+#define CWID 304
+#define CHT 92
+#define C_SKY 16
 void square_rect(int sq, int *x, int *y, int *w, int *h);
+int camera_hit(int x, int y);
 void draw_board(void);
 void draw_square(int sq);
 void draw_panel(void);
@@ -80,6 +83,27 @@ void token_place_all(void);
 void token_place(int p, int sq);
 void token_hide(int p);
 int token_sprite(int p);
+void camera_render(void);
+void camera_goto(int sq, int animate);
+void camera_hop(int p, int from);
+void view_toggle(void);
+void view_peek(void);
+void anim_begin(void);
+void anim_frame(void (*render)(void));
+void anim_end(void);
+extern int wrap_cols;
+void ui_next_popup(int h);
+extern int view_mode;
+extern int popup_h;
+void popup_open(int h);
+void popup_close(void);
+void dice_roll_anim(int a, int b);
+void die_at(int x, int y, int v, int big);
+void coin_fly(int from, int to);
+void house_pop(int sq);
+void ticker(const char *s);
+void hud_tick(void);
+void draw_token2x(int x, int y, int t, int body);
 extern const u8 player_col[4];
 extern char player_name[4][10];
 

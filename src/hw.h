@@ -45,10 +45,12 @@ typedef long s32;
 #define K_RALT 0x65
 #define K_Y 0x15
 #define K_N 0x36
+#define K_B 0x35
 
 /* surfaces */
 typedef struct { u8 *pl[5]; short np; } Surface;
-extern Surface scr_game, scr_title, *surf;
+extern Surface scr_game, scr_title, scr_back, *surf;
+void view_show(int back);
 
 /* input state (updated by frame()) */
 extern short MouseX, MouseY;          /* pointer position (game screen) */
@@ -76,6 +78,7 @@ void flush_input(void);
 void sprite_pos(int spr, int x, int y);   /* y < -50 = hidden */
 void sprite_set_token(int spr, int token);
 void pointer_show(int on);
+void sprite_set_gfx(int spr, const u16 *g);
 
 /* files (save game) */
 int file_save(const char *name, const void *data, long len);

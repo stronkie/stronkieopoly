@@ -6,16 +6,16 @@ A Monopoly-style property trading board game set entirely in the Stronkie Univer
 
 - Target: Amiga 500, 68000, Kickstart 3.1 / Workbench 3.1, 1 MB chip RAM
 - Language: C (gcc `-m68000`) + vasm 68000 assembly, see `DESIGN.md`
-- Status: **V0.2 - in development** (itch: free demo + print kit)
+- Status: **V0.3 - in development** (itch: free demo + print kit)
 
 ## Files
 
 | File | |
 |---|---|
-| `release/StronkieOpoly_V0.2.adf` | full game floppy (boot intro, hard disk installer) |
+| `release/StronkieOpoly_V0.3.adf` | full game floppy (boot intro, hard disk installer) |
 | `release/StronkieOpoly_Demo.adf` | free demo (2 seats, 15 rounds) |
-| `release/StronkieOpoly_V0.2_harddrive.zip` | drawer for a hard disk / CF card |
-| `release/StronkieOpoly_V0.2_WHDLoad.zip` | WHDLoad version |
+| `release/StronkieOpoly_V0.3_harddrive.zip` | drawer for a hard disk / CF card |
+| `release/StronkieOpoly_V0.3_WHDLoad.zip` | WHDLoad version |
 | `print/` | manual (A5), box (A3), disk labels (A4) |
 | `DESIGN.md` | full design document: rules, board, cards, AI, code structure, test plan |
 
@@ -29,9 +29,9 @@ python3 tools/gen_assets.py $AMIGA_TK art/stronkieopoly_banner.png src
 sh tools/build.sh                           # build/SOpoly, build/SOpolyDemo
 vasmm68k_mot -m68000 -Fhunkexe -kick1hunks -nosym -o build/Install src/install.s
 vasmm68k_mot -m68000 -Fhunkexe -nosym -o build/StronkieOpoly.slave src/whdload.s
-python3 tools/make_release.py 0.2           # floppies (no intro), HD zip, WHDLoad zip
-python3 $AMIGA_TK/tools/add_intro.py build/StronkieOpoly_V0.2_nointro.adf build/StronkieOpoly_V0.2.adf
-python3 tools/make_print.py 0.2
+python3 tools/make_release.py 0.3           # floppies (no intro), HD zip, WHDLoad zip
+python3 $AMIGA_TK/tools/add_intro.py build/StronkieOpoly_V0.3_nointro.adf build/StronkieOpoly_V0.3.adf
+python3 tools/make_print.py 0.3
 ```
 
 ## Controls
@@ -40,6 +40,11 @@ Joystick: move between buttons, FIRE = press. Mouse: click buttons and board squ
 Developer mode: CTRL+ALT+D on the title screen; then F1 +500 coins, F2 fixed dice, F3 take the property you stand on, F4 win now.
 
 ## Changelog
+
+### Waiting for the Sunday itch update
+
+#### V0.3 (04-12-2026)
+- All new look: camera view of big street tiles following the tokens, tilted board overview (B / BOARD), picture cards, tumbling dice, hopping 2x tokens, flying coins, house drop, card flip, news ticker, new player panels (faces, counting coins, ownership strip), copper sky; double-buffered animation and 68000 asm drawing routines; WHDLoad 768 KB.
 
 ### On itch
 

@@ -107,7 +107,7 @@ int can_mortgage(int p, int sq) {
     return 1;
 }
 int can_unmortgage(int p, int sq) { return G.owner[sq] == p && G.mortg[sq] && G.pl[p].money >= unmortgage_cost(sq); }
-void do_build(int sq) { G.pl[G.owner[sq]].money -= board[sq].hcost; G.houses[sq]++; draw_square(sq); }
+void do_build(int sq) { G.pl[G.owner[sq]].money -= board[sq].hcost; G.houses[sq]++; house_pop(sq); }
 void do_sell(int sq) { G.pl[G.owner[sq]].money += board[sq].hcost / 2; G.houses[sq]--; draw_square(sq); }
 void do_mortgage(int sq) { G.pl[G.owner[sq]].money += mortgage_value(sq); G.mortg[sq] = 1; draw_square(sq); }
 void do_unmortgage(int sq) { G.pl[G.owner[sq]].money -= unmortgage_cost(sq); G.mortg[sq] = 0; draw_square(sq); }
@@ -133,7 +133,7 @@ long net_worth(int p) {
 }
 int active_players(void) { int p, n = 0; for (p = 0; p < 4; p++) if (G.pl[p].type != PT_NONE && !G.pl[p].bankrupt) n++; return n; }
 
-void give_money(int p, long n) { G.pl[p].money += n; draw_player_box(p); }
+void give_money(int p, long n) { G.pl[p].money += n; if (n > 0) coin_fly(-1, p); draw_player_box(p); }
 
 /* ---------------- bankruptcy ---------------- */
 static void bankrupt(int p, int cred) {
@@ -159,7 +159,7 @@ static void bankrupt(int p, int cred) {
     pl->bankrupt = 1;
     pl->in_jail = 0;
     token_hide(p);
-    for (i = 0; i < 40; i++) draw_square(i);
+    camera_render();
     draw_panel();
     sfx(FX_JAIL);
     ui_message(t, any_human());
@@ -180,6 +180,7 @@ int pay(int p, long n, int cred) {
     if (G.pl[p].money < n) { bankrupt(p, cred); return 0; }
     G.pl[p].money -= n;
     if (cred >= 0) G.pl[cred].money += n;
+    coin_fly(p, cred);
     draw_player_box(p);
     if (cred >= 0) draw_player_box(cred);
     sfx(FX_PAY);
@@ -190,27 +191,26 @@ int pay(int p, long n, int cred) {
 static void roll_dice(int *a, int *b) {
     int i;
     sfx(FX_DICE);
-    for (i = 0; i < 14; i++) {
-        dice_draw(1 + rndn(6), 1 + rndn(6));
-        wait_frame(); wait_frame();
-    }
+    (void)i;
     *a = 1 + rndn(6); *b = 1 + rndn(6);
     if (dev_dice) { *a = *b = dev_dice; }
+    camera_goto(G.pl[G.cur].pos, 1);
+    dice_roll_anim(*a, *b);
     G.dice[0] = *a; G.dice[1] = *b;
-    dice_draw(*a, *b);
+    camera_render();
 }
 
 static void move_steps(int p, int n) {
     Player *pl = &G.pl[p];
     int passed = 0;
     while (n--) {
-        int f;
+        int from = pl->pos;
+        sfx(FX_STEP);
+        camera_hop(p, from);
         pl->pos = (pl->pos + 1) % 40;
         if (pl->pos == 0) passed = 1;
-        token_place(p, pl->pos);
-        sfx(FX_STEP);
-        for (f = 0; f < 5; f++) wait_frame();
     }
+    camera_render();
     if (passed) {
         give_money(p, 200);
         sfx(FX_COIN);
@@ -226,7 +226,7 @@ static void move_to(int p, int sq, int collect) {
 static void send_to_jail(int p) {
     Player *pl = &G.pl[p];
     pl->pos = 10; pl->in_jail = 1; pl->jail_turns = 0;
-    token_place(p, 10);
+    camera_goto(10, 1);
     draw_player_box(p);
     sfx(FX_JAIL);
 }
@@ -235,7 +235,8 @@ static void send_to_jail(int p) {
 static void buy(int p, int sq) {
     G.pl[p].money -= board[sq].price;
     G.owner[sq] = p;
-    draw_square(sq);
+    coin_fly(p, -1);
+    camera_goto(sq, 1);
     draw_player_box(p);
     sfx(FX_BUY);
 }
@@ -259,13 +260,14 @@ void auction(int sq) {
         if (G.pl[p].type == PT_HUMAN) {
             Button b[4] = { { 0, 0, 0, 0, "+10", 10, 1 }, { 0, 0, 0, 0, "+50", 50, 1 }, { 0, 0, 0, 0, "+100", 100, 1 }, { 0, 0, 0, 0, "PASS", 0, 1 } };
             int r;
+            highlight_square(sq);
             centre_clear();
             draw_text_c(CX0 + CWID / 2, CY0 + 8, "AUCTION", C_RED, -1);
-            ui_wrap(CY0 + 22, nm, C_DBLUE, 2);
+            ui_wrap(CY0 + 20, nm, C_DBLUE, 1);
             if (high >= 0) sfmt(t, "HIGHEST BID %l BY %s", bid, player_name[high]); else sfmt(t, "NO BIDS YET (VALUE %d)", board[sq].price);
-            ui_wrap(CY0 + 50, t, C_BLACK, 2);
+            ui_wrap(CY0 + 34, t, C_BLACK, 1);
             sfmt(t, "%s, YOUR BID? CASH %l", player_name[p], G.pl[p].money);
-            ui_wrap(CY0 + 80, t, C_BLACK, 2);
+            ui_wrap(CY0 + 46, t, C_BLACK, 2);
             b[0].on = G.pl[p].money >= bid + 10;
             b[1].on = G.pl[p].money >= bid + 50;
             b[2].on = G.pl[p].money >= bid + 100;
@@ -276,17 +278,21 @@ void auction(int sq) {
             long mx = ai_auction_max(p, sq), inc = bid + 50 <= mx - 50 ? 50 : 10;
             if (bid + inc <= mx && G.pl[p].money >= bid + inc) { bid += inc; high = p; sfmt(t, "AUCTION: %s BIDS %l", player_name[p], bid); }
             else { out[p] = 1; sfmt(t, "AUCTION: %s PASSES", player_name[p]); }
+            ticker(t);
+            ui_next_popup(52);
             centre_clear();
             draw_text_c(CX0 + CWID / 2, CY0 + 8, "AUCTION", C_RED, -1);
-            ui_wrap(CY0 + 22, nm, C_DBLUE, 2);
-            ui_wrap(CY0 + 60, t, C_BLACK, 3);
+            ui_wrap(CY0 + 20, nm, C_DBLUE, 1);
+            ui_wrap(CY0 + 34, t, C_BLACK, 1);
             ai_wait(any_human() ? 30 : 12);
         }
     }
+    highlight_square(-1);
     if (high >= 0) {
         G.pl[high].money -= bid;
         G.owner[sq] = high;
-        draw_square(sq);
+        coin_fly(high, -1);
+        camera_goto(sq, 1);
         draw_player_box(high);
         sfx(FX_BUY);
         sfmt(t, "%s WINS THE AUCTION FOR %l COINS!", player_name[high], bid);
@@ -357,6 +363,19 @@ static void apply_card(int p, const Card *c, int deck) {
 
 static int land(int p, int dsum);
 
+static int card_f, card_deck;
+static void render_card(void) {
+    static const u8 ws[12] = { 140, 120, 90, 56, 24, 6, 6, 24, 56, 90, 120, 140 };
+    int cx = CX0 + CWID / 2, y0 = CY0 + 6, h = 66, w = ws[card_f];
+    int back = card_deck ? C_ORANGE : C_PBLUE;
+    fill_rect(CX0 + 6, y0 - 2, CWID - 12, h + 6, C_CREAM);
+    fill_rect(cx - w + 3, y0 + 3, w * 2, h, C_DKBR);
+    fill_rect(cx - w, y0, w * 2, h, C_BLACK);
+    if (card_f < 6) {
+        fill_rect(cx - w + 1, y0 + 1, w * 2 - 2, h - 2, back);
+        if (w > 20) dither_rect(cx - w + 4, y0 + 4, w * 2 - 8, h - 8, back, card_deck ? C_DKRED : C_DKBLUE);
+    } else fill_rect(cx - w + 1, y0 + 1, w * 2 - 2, h - 2, C_WHITE);
+}
 static void draw_card(int p, int deck) {
     u8 *d = deck ? G.chest : G.chance;
     u8 *idx = deck ? &G.chest_i : &G.chance_i;
@@ -372,23 +391,30 @@ static void draw_card(int p, int deck) {
         break;
     }
     sfx(FX_CARD);
-    centre_clear();
+    ticker(deck ? "STRONKIE CHEST CARD..." : "CHANCE CARD...");
+    popup_open(CHT);
+    card_deck = deck;
+    anim_begin();
+    for (card_f = 0; card_f < 12; card_f++) anim_frame(render_card);
+    anim_end();
     {
-        int x0 = CX0 + 12, y0 = CY0 + 20, w = CWID - 24;
-        fill_rect(x0 + 3, y0 + 3, w, 120, C_BLACK);
-        fill_rect(x0, y0, w, 120, C_WHITE);
-        frame_rect(x0, y0, w, 120, C_BLACK);
-        fill_rect(x0 + 1, y0 + 1, w - 2, 16, deck ? C_ORANGE : C_PBLUE);
-        draw_text_c(CX0 + CWID / 2, y0 + 5, deck ? "STRONKIE CHEST" : "CHANCE", C_WHITE, -1);
-        if (!deck) draw_big(x0 + w / 2 - 8, y0 + 96, "?", C_PBLUE, C_GREY);
-        else draw_token_icon(x0 + w / 2 - 6, y0 + 100, 0, C_LBLUE);
-        ui_wrap(y0 + 26, c->text, C_BLACK, 7);
+        int cx = CX0 + CWID / 2, y0 = CY0 + 6, w = 140;
+        int back = deck ? C_ORANGE : C_PBLUE;
+        fill_rect(cx - w + 1, y0 + 1, w * 2 - 2, 12, back);
+        draw_text_c(cx, y0 + 3, deck ? "STRONKIE CHEST" : "CHANCE", C_WHITE, -1);
+        if (!deck) { draw_text(cx - w + 4, y0 + 3, "?", C_WHITE, -1); draw_text(cx + w - 12, y0 + 3, "?", C_WHITE, -1); }
+        else { draw_token_icon(cx - w + 3, y0 + 1, 0, C_LBLUE); draw_token_icon(cx + w - 15, y0 + 1, 0, C_LBLUE); }
+        wrap_cols = 32;
+        ui_wrap(y0 + 20, c->text, C_BLACK, 4);
+        wrap_cols = 36;
+        ticker(c->text);
     }
     if (G.pl[p].type == PT_HUMAN) {
         Button ok = { 0, 0, 0, 0, "OK", 0, 1 };
         ui_layout(&ok, 1, -1);
         ui_run(&ok, 1, 0, 0);
     } else ai_wait(any_human() ? 90 : 45);
+    popup_close();
     apply_card(p, c, deck);
     /* moved by the card: deal with the new square */
     if (!G.pl[p].bankrupt && !G.pl[p].in_jail && G.pl[p].pos != pos) land(p, G.dice[0] + G.dice[1]);
@@ -503,40 +529,47 @@ static int jail_phase(int p) {
 int save_game(void);
 
 static void human_menu(int p, int before_roll) {
-    Button b[4] = { { 0, 0, 0, 0, "ROLL", 0, 1 }, { 0, 0, 0, 0, "MANAGE", 1, 1 }, { 0, 0, 0, 0, "TRADE", 2, 1 }, { 0, 0, 0, 0, "SAVE", 3, 1 } };
+    Button b[5] = { { 0, 0, 0, 0, "ROLL", 0, 1 }, { 0, 0, 0, 0, "MANAGE", 1, 1 }, { 0, 0, 0, 0, "TRADE", 2, 1 }, { 0, 0, 0, 0, "BOARD", 4, 1 }, { 0, 0, 0, 0, "SAVE", 3, 1 } };
     char t[64];
-    int r, nb = 4;
-    if (!before_roll) { b[0].label = "END TURN"; nb = 3; }
+    int r, nb = 5, sq;
+    if (!before_roll) { b[0].label = "END TURN"; nb = 4; }
     if (before_roll == 3) b[0].label = "JAIL";
 #ifdef DEMO
-    if (before_roll) nb = 3;
+    if (before_roll) nb = 4;
 #endif
     for (;;) {
+        sq = G.pl[p].pos;
         can_save = before_roll >= 2;
-        b[3].on = before_roll >= 2;
+        b[4].on = before_roll >= 2;
+        camera_goto(sq, 1);
+        ui_next_popup(60);
         ui_head();
-        show_card(G.pl[p].pos, 1);
-        if (board[G.pl[p].pos].type != SQ_PROP && board[G.pl[p].pos].type != SQ_STATION && board[G.pl[p].pos].type != SQ_UTIL) {
-            ui_head();
-            centre_logo(CY0 + 34);
-            draw_token_big(CX0 + 74, CY0 + 62, G.pl[p].token, player_col[p], 2);
-            {
-                char nm[32];
-                memcpy(nm, board[G.pl[p].pos].name, strlen(board[G.pl[p].pos].name) + 1);
-                ui_wrap(CY0 + 98, nm, C_DBLUE, 3);
-            }
-        }
+        sfmt(t, before_roll == 3 ? "%s IS IN JAIL!" : before_roll ? "%s: ROLL THE DICE!" : "%s: ANYTHING ELSE?", player_name[p]);
+        draw_text_c(CX0 + CWID / 2, CY0 + 20, t, C_BLACK, -1);
+        if (own_idx[sq] >= 0) {
+            int o = G.owner[sq];
+            if (o < 0) sfmt(t, "%s - FOR SALE %d", board[sq].name, board[sq].price);
+            else sfmt(t, "%s - %s", board[sq].name, o == p ? "YOURS" : player_name[o]);
+        } else sfmt(t, "ON %s", board[sq].name);
+        str_upper(t);
+        draw_mini(CX0 + CWID / 2 - strlen(t) * 2, CY0 + 30, t, C_DKBR);
         ui_layout(b, nb, -1);
-        if (board[G.pl[p].pos].type != SQ_PROP && board[G.pl[p].pos].type != SQ_STATION && board[G.pl[p].pos].type != SQ_UTIL) {
-            sfmt(t, before_roll == 3 ? "%s IS IN JAIL!" : before_roll ? "%s: ROLL THE DICE!" : "%s: ANYTHING ELSE?", player_name[p]);
-            draw_text_c(CX0 + CWID / 2, b[0].y - 12, t, C_BLACK, -1);
-        }
-        r = ui_run(b, nb, 0, 0);
+        r = ui_run(b, nb, UI_BOARD, 0);
         can_save = 0;
-        if (r == 0) return;
+        if (r == 0) { popup_close(); return; }
         if (r == 1) manage_screen(p, 0);
         else if (r == 2) trade_screen(p);
         else if (r == 3) save_game();
+        else if (r == 4) { popup_close(); view_peek(); }
+        else if (r >= 100) {
+            Button ok = { 0, 0, 0, 0, "OK", 0, 1 };
+            highlight_square(r - 100);
+            ui_head();
+            show_card(r - 100, 1);
+            ui_layout(&ok, 1, -1);
+            ui_run(&ok, 1, 0, 0);
+            highlight_square(-1);
+        }
     }
 }
 
@@ -546,6 +579,7 @@ static void play_turn(int p) {
     char t[64];
     G.cur = p;
     draw_panel();
+    camera_goto(pl->pos, 1);
     if (pl->skip_turn) {
         pl->skip_turn = 0;
         sfmt(t, "ROBOT UPRISING! %s LOSES THIS TURN.", player_name[p]);
@@ -612,6 +646,7 @@ void dev_key(int k) {
 static long last_sec = -1;
 u8 paused;
 void frame_hook(void) {
+    if (in_game && !paused) hud_tick();
     if (!in_game || paused || !G.timer_on) return;
     if (G.timer_frames > 0) G.timer_frames--;
     if (G.timer_frames / 50 != last_sec && surf == &scr_game) { last_sec = G.timer_frames / 50; draw_timer(); }
@@ -647,14 +682,15 @@ static void winner_screen(void) {
     for (p = 0; p < 4; p++) if (G.pl[p].type != PT_NONE && !G.pl[p].bankrupt && net_worth(p) > bw) { bw = net_worth(p); best = p; }
     music_stop();
     sfx(FX_WIN);
+    ui_next_popup(178);
     centre_clear();
     draw_big(CX0 + 34, CY0 + 10, "WINNER!", C_GOLD, C_BLACK);
     if (best >= 0) {
-        draw_token_icon(CX0 + 82, CY0 + 32, G.pl[best].token, player_col[best]);
+        draw_token2x(144, CY0 + 30, G.pl[best].token, player_col[best]);
         sfmt(t, "%s WINS STRONKIE-OPOLY!", player_name[best]);
-        ui_wrap(CY0 + 50, t, C_BLACK, 2);
+        ui_wrap(CY0 + 64, t, C_BLACK, 2);
     }
-    y = CY0 + 74;
+    y = CY0 + 88;
     draw_text_c(CX0 + CWID / 2, y, "NET WORTH", C_DBLUE, -1); y += 10;
     for (p = 0; p < 4; p++) if (G.pl[p].type != PT_NONE) {
         if (G.pl[p].bankrupt) sfmt(t, "%s  BANKRUPT", player_name[p]);
@@ -670,6 +706,7 @@ static void winner_screen(void) {
 
 #ifdef DEMO
 static void demo_end(void) {
+    ui_next_popup(178);
     centre_clear();
     draw_big(CX0 + 58, CY0 + 8, "DEMO", C_RED, C_BLACK);
     ui_wrap(CY0 + 30, "THANKS FOR PLAYING THE STRONKIE-OPOLY DEMO! THE FULL GAME HAS: 1-4 PLAYERS, NO ROUND LIMIT, SAVE TO FLOPPY, FAST MODE + 30 MIN TIMER, AUCTIONS AND TRADING WITH 3 RIVALS.", C_BLACK, 12);
@@ -688,11 +725,16 @@ void game_main(int loaded) {
     last_sec = -1;
     show_game_screen();
     set_palette_game();
-    draw_board();
+    view_mode = 0;
+    camera_goto(G.pl[G.cur].pos, 0);
+    camera_render();
     draw_panel();
     token_place_all();
     pointer_show(1);
     music_play(1);
+#ifdef BENCH
+    { extern void run_bench(void); run_bench(); }
+#endif
     if (!loaded) ui_message("WELCOME TO STRONKIE-OPOLY! FIRST TO BANKRUPT EVERYONE ELSE WINS.", 0);
     for (;;) {
         p = G.cur;

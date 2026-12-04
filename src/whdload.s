@@ -1,7 +1,7 @@
 ;=====================================================================
 ; whdload.s : StronkieOpoly.slave - the WHDLoad slave of STRONKIE-OPOLY
 ;
-; WHDLoad gives the game the whole machine (512 KB chip). The slave
+; WHDLoad gives the game 768 KB of chip memory. The slave
 ; loads the game program (data/SOpoly), relocates it and starts it.
 ; The game hardly uses the OS: the few calls it makes (open libraries,
 ; Forbid, LoadView, WaitTOF, and the save game file) go to small stand-in libraries here; files go through
@@ -23,7 +23,7 @@ resload_Relocate equ	80
 TDREASON_OK	equ	-1
 TDREASON_DEBUG	equ	5
 
-BASEMEM		equ	$80000
+BASEMEM		equ	$C0000
 ; the stand-ins in the base memory (chip)
 COPINIT		equ	$400			; an empty copper list
 PROCESS		equ	$500			; the "process" (pr_CLI = 1)
@@ -68,7 +68,7 @@ _dir:	dc.b	'data',0
 _name:	dc.b	'STRONKIE-OPOLY',0
 _copy:	dc.b	'2026 Mark Stronks, Stronkie Soft',0
 _info:	dc.b	'Installed by Stronkie Soft',10
-	dc.b	'Version 0.2',0
+	dc.b	'Version 0.3',0
 _prog:	dc.b	'SOpoly',0
 _gfxname:	dc.b	'graphics.library',0
 	even

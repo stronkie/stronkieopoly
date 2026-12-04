@@ -12,13 +12,14 @@ CC=m68k-linux-gnu-gcc
 LD=m68k-linux-gnu-ld
 CFLAGS="-m68000 -mstrict-align -fno-store-merging -Os -ffreestanding -fomit-frame-pointer -fno-common -fno-pic -fno-asynchronous-unwind-tables -fno-tree-loop-distribute-patterns -fno-builtin -Wall -Wno-unused-function -Isrc"
 mkdir -p build/obj build/demo
-SRCS="hw gfx sound board ui game ai main assets boardgfx"
+SRCS="hw gfx sound board ui game ai main assets boardgfx v3gfx"
 
 build() {   # $1 = out dir, $2 = extra flags
   OD=$1; shift
   mkdir -p $OD
   vasmm68k_mot -quiet -m68000 -Felf -o $OD/crt0.o src/crt0.s
-  OBJS="$OD/crt0.o"
+  vasmm68k_mot -quiet -m68000 -Felf -o $OD/fast.o src/fast.s
+  OBJS="$OD/crt0.o $OD/fast.o"
   for s in $SRCS; do
     $CC $CFLAGS "$@" -c src/$s.c -o $OD/$s.o
     OBJS="$OBJS $OD/$s.o"

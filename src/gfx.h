@@ -16,6 +16,9 @@ void draw_token_icon(int x, int y, int token, int body);
 void draw_button(int x, int y, int w, int h, const char *label, int state);
 void copy_img(const unsigned char *src, int src_w, int src_h, int sx, int sy, int dx, int dy, int w, int h);
 void draw_token_big(int x, int y, int token, int body, int scale);
+void fast_copy40(const void *src, void *dst, long srcstride, long rows);
+void fast_fill40(void *dst, long rows, unsigned long val);
+void put_mask(int x, int y, const unsigned char *m, int wbytes, int h, int col);
 void dither_rect(int x, int y, int w, int h, int c1, int c2);
 void bevel(int x, int y, int w, int h, int face, int light, int dark);
 char *sfmt(char *buf, const char *f, ...);
@@ -39,6 +42,9 @@ void str_upper(char *s);
 #define C_WOOD 14
 #define C_PBLUE 15
 #define C_DWOOD 16
+#define C_PYEL 19
+#define C_PRED 23
+#define C_LBLU2 26
 #define C_DKBR 17
 #define C_CREAM 18
 #define C_MSHADE 20

@@ -1,6 +1,6 @@
 # STRONKIE-OPOLY - Design Document
 
-**Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.2 (in development), 03-12-2026
+**Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.3 (in development), 04-12-2026
 
 A Monopoly-style property trading board game for the Amiga 500, set entirely in the Stronkie Universe. It uses the classic mechanics everyone knows. All names, streets, cards, art and text are Stronkie Soft's own: nothing is copied from the original game's board, cards or artwork.
 
@@ -38,8 +38,13 @@ The classic loop. Roll 2 dice and move round the 40-square board. Buy streets, s
 
 - **Title screen:** the STRONKIE-OPOLY banner (Mark's picture), "PRESS FIRE TO START", then a menu: Start Game, Load Game, Fast Mode, 30 Min Timer, Music, Sound FX, Quit to Workbench. The Stronkie Soft logo, "Created By Mark Stronks, Stronkie Soft", (C) 2026 and the version are always shown.
 - **Player setup:** type and token for each of the 4 seats.
-- **Game screen:** the board is always visible (248x248). There are 34-pixel corners and 20x34 squares, each with a colour band, a short label and a price. Owner markers and houses/hotels are drawn on the squares. The 180x180 centre panel holds messages, property cards (name / game / colour / price / rent table / house cost / mortgage / owner), dice, cards, auctions, Manage and Trade. The 64-pixel side panel shows every player (token, coins, properties, jail, cards) plus the round, timer, DEV and DEMO.
-- **Tokens:** hardware sprites in the player colour (red / blue / green / yellow), animated square by square. The mouse pointer is sprite 0.
+- **Game screen (V0.3):** three bands.
+  - **View (y 0-185):** a "camera" over a strip of big 64x80 street tiles (full name, picture, price, owner band, houses/hotel) that scrolls with the token whose turn it is, under a copper-gradient sky. Tokens are drawn 2x on the lane above the tiles and hop square by square with a shadow. B or the BOARD button switches to the tilted overview of the whole board (tokens as sprites, owner dots, houses), any key returns. Popups (turn menu 60 px, cards / property cards / manage / trade / auction 92 px, winner 178 px) sit over the sky so the tiles stay visible.
+  - **Ticker (y 186-195):** a typewriter news line (CPU actions, dice, cards), plus the round or the timer.
+  - **HUD (y 196-255):** four 80x60 panels: 2x token face, name, coins that count up/down, type, jail/skip/free cards and a 28-square ownership strip.
+- **Animations:** tumbling dice with bounce and shadow, token hops, coins flying (sprite) between players and the bank, houses dropping onto a street, cards flipping over. The view is double-buffered (front/back screen, the copper switches back to the front at line 186 for the HUD); player panels are drawn in the back screen's hidden HUD rows and copied over in one go so they never flash.
+- **Speed:** hot routines in 68000 assembly (src/fast.s): line copy and fill with MOVEM, memcpy, the fill_rect core and a masked 3-word "cookie" draw for tokens and dice. The street tiles are stored as one long 2944-pixel strip so a camera frame is one 40-byte copy per line.
+- **Tokens:** 2x software tokens in the view and the HUD; hardware sprites in the overview. The mouse pointer is sprite 0, the flying coin sprite 1.
 - **Music:** two own chiptunes (an upbeat title theme and a calmer in-game loop), kept low so the effects come through. Effects: dice rattle, steps, coins, buy, pay, jail, card, build, auction, win fanfare.
 - **Boot:** the Stronkie Soft boot intro (SSIntro, music "intro numma" by Animal / SAC) plays first on the floppy.
 
@@ -206,12 +211,12 @@ Mark gave cards 1-8; cards 9-16 were added from his other games (Clover Snake, S
 
 | | Size |
 |---|---|
-| SOpoly (unpacked) | 106 KB file, 143 KB in memory |
-| SOpoly (packed, floppy) | 49 KB, unpacks in about 0.5 s on a 7 MHz 68000 |
+| SOpoly (unpacked) | 410 KB file, 578 KB in memory (V0.3: tiles, pictures, overview) |
+| SOpoly (packed, floppy) | 103 KB, unpacks in about 1.7 s on a 7 MHz 68000 |
 | SSIntro (packed) | 11 KB |
 | Install + icons + ReadMe | about 8 KB |
-| Free on the floppy | about 763 KB |
-| Chip RAM | about 96 KB (fits easily in 512 KB, so 1 MB is plenty) |
+| Free on the floppy | about 707 KB |
+| Chip RAM | about 160 KB chip hunks (2 screens + title); the whole program needs about 580 KB, fine in 1 MB chip. WHDLoad BaseMem 768 KB |
 
 ## 9. Test plan
 
