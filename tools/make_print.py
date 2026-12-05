@@ -266,7 +266,7 @@ b.setFillColor(GOLD); b.setFont('PopB', 10); b.drawCentredString(fx + FW / 2, y0
 # back
 pix(b, GNAME, bx + (FW - pixw(GNAME, 2.2)) / 2, y0 + FH - 10 * mm, 2.2, GOLD, RED)
 sw2 = (FW - 35 * mm) / 2
-for i, n in enumerate(('05_auction.png', '04_chance_card.png', '06_manage.png', '07_trade.png')):
+for i, n in enumerate(('05_auction.png', '04_chance_card.png', '10_board_view.png', '07_trade.png')):
     xx = bx + 15 * mm + (i % 2) * (sw2 + 5 * mm); yy = y0 + FH - 17 * mm - (i // 2 + 1) * (sw2 * 0.8 + 4 * mm)
     b.setFillColor(black); b.rect(xx - 1.5, yy - 1.5, sw2 + 3, sw2 * 0.8 + 3, stroke=0, fill=1)
     b.drawImage(ImageReader(os.path.join(SH, n)), xx, yy, sw2, sw2 * 0.8)

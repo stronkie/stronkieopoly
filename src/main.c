@@ -39,11 +39,11 @@ static void title_clear_menu(void) {
 static void title_credits(void) {
     int x = 176, y = TITLE_LOGO_Y + 2;
     fill_rect(x - 4, y - 2, 320 - x + 4, 44, T_NAVY);
-    draw_text_shadow(x, y, "CREATED BY", T_WHITE, T_BLACK);
-    draw_text_shadow(x, y + 10, "MARK STRONKS,", T_WHITE, T_BLACK);
-    draw_text_shadow(x, y + 20, "STRONKIE SOFT", T_GOLD, T_BLACK);
+    draw_text_shadow(x, y, "Created by", T_WHITE, T_BLACK);
+    draw_text_shadow(x, y + 10, "Mark Stronks,", T_WHITE, T_BLACK);
+    draw_text_shadow(x, y + 20, "Stronkie Soft", T_GOLD, T_BLACK);
 #ifdef DEMO
-    draw_text_shadow(x, y + 31, "(C)2026 " VERSION " DEMO", T_LBLUE, T_BLACK);
+    draw_text_shadow(x, y + 31, "(C)2026 " VERSION " Demo", T_LBLUE, T_BLACK);
 #else
     draw_text_shadow(x, y + 31, "(C) 2026  " VERSION, T_LBLUE, T_BLACK);
 #endif
@@ -53,7 +53,7 @@ static void title_credits(void) {
 /* vertical menu on the title screen; returns the item, or -1-item for left */
 static int menu_left;      /* 0 = centred, else the x of every line */
 static void vm_line(const char *t, int y, int on) {
-    int w = strlen(t) * 8, x = menu_left ? menu_left : 160 - w / 2;
+    int w = text_w(t), x = menu_left ? menu_left : 160 - w / 2;
     fill_rect(0, y - 1, 320, 10, T_NAVY);
     if (on) {
         draw_text_shadow(x - 16, y, ">", T_GOLD, T_BLACK);
@@ -101,12 +101,12 @@ static int press_fire(void) {
         wait_frame();
         k = poll_global();
         if (k == K_D && keydown[K_CTRL] && (keydown[K_LALT] || keydown[K_RALT])) { dev_mode ^= 1; sfx(FX_COIN); title_credits(); continue; }
-        if ((t & 31) == 0) draw_text_shadow(160 - 9 * 8, MENU_TOP + 44, "PRESS FIRE TO START", T_GOLD, T_BLACK);
+        if ((t & 31) == 0) draw_text_shadow(160 - 9 * 8, MENU_TOP + 44, "Press FIRE to start", T_GOLD, T_BLACK);
         if ((t & 31) == 20) fill_rect(0, MENU_TOP + 44, 320, 10, T_NAVY);
         if ((t & 63) == 0) {
-            draw_text_shadow(160 - 13 * 8, MENU_TOP + 70, "1-4 PLAYERS  JOYSTICK / MOUSE", T_LBLUE, T_BLACK);
+            draw_text_shadow(160 - 13 * 8, MENU_TOP + 70, "1-4 players  joystick / mouse", T_LBLUE, T_BLACK);
 #ifdef DEMO
-            draw_text_shadow(160 - 12 * 4, MENU_TOP + 6, "FREE DEMO VERSION", T_ORANGE, T_BLACK);
+            draw_text_shadow(160 - 12 * 4, MENU_TOP + 6, "Free demo version", T_ORANGE, T_BLACK);
 #endif
         }
         t++;
@@ -114,7 +114,7 @@ static int press_fire(void) {
     }
 }
 
-static const char *type_name(int t) { return t == PT_HUMAN ? "HUMAN" : t == PT_EASY ? "CPU EASY" : t == PT_NORMAL ? "CPU NORMAL" : "NONE"; }
+static const char *type_name(int t) { return t == PT_HUMAN ? "Human" : t == PT_EASY ? "CPU easy" : t == PT_NORMAL ? "CPU normal" : "None"; }
 
 static int token_used(int tok, int except) {
     int i;
@@ -129,11 +129,11 @@ static int setup_players(void) {
     for (;;) {
         n = 0;
         for (i = 0; i < 4; i++) {
-            sfmt(lines[n], "PLAYER %d: %s", i + 1, type_name(G.pl[i].type)); items[n] = lines[n]; n++;
-            sfmt(lines[n], "  TOKEN:  %s", G.pl[i].type == PT_NONE ? "-" : token_names[G.pl[i].token]); items[n] = lines[n]; n++;
+            sfmt(lines[n], "Player %d: %s", i + 1, type_name(G.pl[i].type)); items[n] = lines[n]; n++;
+            sfmt(lines[n], "  Token:  %s", G.pl[i].type == PT_NONE ? "-" : token_names[G.pl[i].token]); items[n] = lines[n]; n++;
         }
-        items[n++] = "START THE GAME!";
-        items[n++] = "BACK";
+        items[n++] = "Start the game!";
+        items[n++] = "Back";
         menu_left = 56;
         r = vmenu(items, n, sel, MENU_TOP + 6);
         menu_left = 0;
@@ -168,7 +168,7 @@ static int setup_players(void) {
                 if (act >= 2) return 1;
                 sfx(FX_ERROR);
                 title_clear_menu();
-                draw_text_shadow(160 - 15 * 4, MENU_TOP + 50, "PICK AT LEAST 2 PLAYERS", T_ORANGE, T_BLACK);
+                draw_text_shadow(160 - 15 * 4, MENU_TOP + 50, "Pick at least 2 players", T_ORANGE, T_BLACK);
                 for (i = 0; i < 60; i++) wait_frame();
             } else return 0;
         }
@@ -195,17 +195,17 @@ void title_menu(void) {
     press_fire();
     for (;;) {
         n = 0;
-        items[n++] = "START GAME";
+        items[n++] = "Start game";
 #ifndef DEMO
-        items[n++] = "LOAD GAME";
+        items[n++] = "Load game";
 #else
-        items[n++] = "LOAD GAME (FULL GAME)";
+        items[n++] = "Load game (full game)";
 #endif
-        sfmt(l[0], "FAST MODE: %s", G.fast ? "ON" : "OFF"); items[n++] = l[0];
-        sfmt(l[1], "30 MIN TIMER: %s", G.timer_on ? "ON" : "OFF"); items[n++] = l[1];
-        sfmt(l[2], "MUSIC: %s", music_on ? "ON" : "OFF"); items[n++] = l[2];
-        sfmt(l[3], "SOUND FX: %s", sfx_on ? "ON" : "OFF"); items[n++] = l[3];
-        items[n++] = "QUIT TO WORKBENCH";
+        sfmt(l[0], "Fast Mode: %s", G.fast ? "On" : "Off"); items[n++] = l[0];
+        sfmt(l[1], "30 min timer: %s", G.timer_on ? "On" : "Off"); items[n++] = l[1];
+        sfmt(l[2], "Music: %s", music_on ? "On" : "Off"); items[n++] = l[2];
+        sfmt(l[3], "Sound FX: %s", sfx_on ? "On" : "Off"); items[n++] = l[3];
+        items[n++] = "Quit to Workbench";
         r = vmenu(items, n, sel, MENU_TOP + 18);
         if (r == -100) continue;
         if (r < 0) r = -1 - r;
@@ -227,7 +227,7 @@ void title_menu(void) {
                 show_title_screen(); pointer_show(0); music_play(0); press_fire();
             } else {
                 title_clear_menu();
-                draw_text_shadow(160 - 13 * 4, MENU_TOP + 50, "NO SAVED GAME FOUND", T_ORANGE, T_BLACK);
+                draw_text_shadow(160 - 13 * 4, MENU_TOP + 50, "No saved game found", T_ORANGE, T_BLACK);
                 { int i; for (i = 0; i < 80; i++) wait_frame(); }
             }
 #else
@@ -262,8 +262,8 @@ void pause_screen(void) {
     in_menu = 1;
     show_title_screen();
     title_clear_menu();
-    draw_big(160 - 48, MENU_TOP + 30, "PAUSED", T_GOLD, T_BLACK);
-    draw_text_shadow(160 - 16 * 4, MENU_TOP + 60, "PRESS P OR FIRE", T_WHITE, T_BLACK);
+    draw_big(160 - 48, MENU_TOP + 30, "Paused", T_GOLD, T_BLACK);
+    draw_text_shadow(160 - 16 * 4, MENU_TOP + 60, "Press P or FIRE", T_WHITE, T_BLACK);
     title_credits();
     flush_input();
     for (;;) {
@@ -285,15 +285,15 @@ void ingame_menu(void) {
     in_menu = 1;
     show_title_screen();
     for (;;) {
-        items[0] = "RESUME";
+        items[0] = "Resume";
 #ifdef DEMO
-        items[1] = "SAVE (FULL GAME ONLY)";
+        items[1] = "Save (full game only)";
 #else
-        items[1] = can_save ? "SAVE GAME" : "SAVE (AT TURN START)";
+        items[1] = can_save ? "Save game" : "Save (at turn start)";
 #endif
-        sfmt(l[0], "MUSIC: %s", music_on ? "ON" : "OFF"); items[2] = l[0];
-        sfmt(l[1], "SOUND FX: %s", sfx_on ? "ON" : "OFF"); items[3] = l[1];
-        items[4] = "QUIT TO TITLE";
+        sfmt(l[0], "Music: %s", music_on ? "On" : "Off"); items[2] = l[0];
+        sfmt(l[1], "Sound FX: %s", sfx_on ? "On" : "Off"); items[3] = l[1];
+        items[4] = "Quit to title";
         r = vmenu(items, 5, sel, MENU_TOP + 16);
         if (r == -100) r = 0;
         if (r < 0) r = -1 - r;
@@ -304,7 +304,7 @@ void ingame_menu(void) {
             if (can_save) {
                 int ok = save_game();
                 title_clear_menu();
-                draw_text_shadow(160 - 11 * 4, MENU_TOP + 50, ok ? "GAME SAVED!" : "SAVE FAILED!", ok ? T_GOLD : T_ORANGE, T_BLACK);
+                draw_text_shadow(160 - 11 * 4, MENU_TOP + 50, ok ? "Game saved!" : "Save failed!", ok ? T_GOLD : T_ORANGE, T_BLACK);
                 { int i; for (i = 0; i < 60; i++) wait_frame(); }
                 if (ok) break;
             } else sfx(FX_ERROR);
@@ -315,7 +315,7 @@ void ingame_menu(void) {
         if (r == 2) music_on ^= 1;
         if (r == 3) sfx_on ^= 1;
         if (r == 4) {
-            const char *yn[2] = { "NO, KEEP PLAYING", "YES, QUIT TO TITLE" };
+            const char *yn[2] = { "No, keep playing", "Yes, quit to title" };
             int q = vmenu(yn, 2, 0, MENU_TOP + 30);
             if (q == 1 || q == -2) {
                 in_menu = 0; paused = 0; in_game = 0;
@@ -340,7 +340,7 @@ int save_game(void) {
     G.magic = SAVE_MAGIC;
     ok = file_save(SAVE_NAME, &G, sizeof G);
     if (surf == &scr_game) {
-        if (!in_menu) ui_message(ok ? "GAME SAVED TO DISK." : "SAVE FAILED! IS THE DISK WRITE PROTECTED?", 1);
+        if (!in_menu) ui_message(ok ? "Game saved to disk." : "Save failed! Is the disk write protected?", 1);
     }
     return ok;
 #endif

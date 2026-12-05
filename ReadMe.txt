@@ -1,4 +1,4 @@
-Stronkie's Opoly  V0.3  (released)
+Stronkie's Opoly  V0.4  (released)
 Created By Mark Stronks, Stronkie Soft (c) 2026
 
 The classic property trading board game, set entirely in the Stronkie
@@ -78,6 +78,13 @@ THE SCREEN
   mortgage) DONE.
 
 CHANGELOG
+  V0.4 (05-12-2026) - the painted look: the board lies on a wooden table in
+                      a room, every street is a painted card with its own
+                      picture, painted tokens on coloured stands, wooden
+                      player plaques with medallions, a brass news strip,
+                      parchment windows with lacquered buttons, a painted
+                      tilted board, and a new easy-to-read font in normal
+                      upper and lower case (no more capitals everywhere).
   V0.3 (04-12-2026) - all new look: a camera view of big street tiles
                       that follows the tokens, a tilted board overview
                       (B key / BOARD button), a picture card for every

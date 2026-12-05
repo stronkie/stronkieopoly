@@ -86,9 +86,18 @@ static void put_bits(int x, int y, u8 bits, int fg, int bg) {
     }
 }
 
+/* glyph number in font8: 32..95, then a..z (also reached through codes 128..153) */
 static int fold(int c) {
     c &= 0xff;
-    if (c >= 128 && c < 154) return 64 + (c - 128);     /* lowercase glyphs (the game's name) */
+    if (c >= 128 && c < 154) return 64 + (c - 128);
+    if (c >= 'a' && c <= 'z') return 64 + (c - 'a');
+    if (c < 32 || c > 95) c = '?';
+    return c - 32;
+}
+/* the 3x5 font has capitals only */
+static int fold_up(int c) {
+    c &= 0xff;
+    if (c >= 128 && c < 154) c = 'A' + (c - 128);
     if (c >= 'a' && c <= 'z') c -= 32;
     if (c < 32 || c > 95) c = '?';
     return c - 32;
@@ -124,12 +133,37 @@ void draw_char(int x, int y, int c, int fg, int bg) {
     }
 }
 
+/* proportional spacing (V0.4): every glyph gets its own width */
+static u8 gl_left[96], gl_adv[96], gl_done;
+static void glyph_metrics(void) {
+    int n, r, c;
+    for (n = 0; n < 90; n++) {
+        const u8 *g = font8 + n * 8;
+        int lo = 8, hi = -1;
+        for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) if (g[r] & (0x80 >> c)) { if (c < lo) lo = c; if (c > hi) hi = c; }
+        if (hi < 0) { gl_left[n] = 0; gl_adv[n] = 4; }
+        else { gl_left[n] = lo; gl_adv[n] = hi - lo + 2; }
+    }
+    gl_done = 1;
+}
+int text_w(const char *s) {
+    int w = 0;
+    if (!gl_done) glyph_metrics();
+    while (*s) w += gl_adv[fold(*s++)];
+    return w ? w - 1 : 0;
+}
 void draw_text(int x, int y, const char *s, int fg, int bg) {
-    while (*s) { draw_char(x, y, *s++, fg, bg); x += 8; }
+    if (!gl_done) glyph_metrics();
+    if (bg >= 0) fill_rect(x, y, text_w(s) + 1, 8, bg);
+    while (*s) {
+        int g = fold(*s);
+        draw_char(x - gl_left[g], y, *s++, fg, -1);
+        x += gl_adv[g];
+    }
 }
 
 void draw_text_c(int cx, int y, const char *s, int fg, int bg) {
-    draw_text(cx - strlen(s) * 4, y, s, fg, bg);
+    draw_text(cx - text_w(s) / 2, y, s, fg, bg);
 }
 
 void draw_text_shadow(int x, int y, const char *s, int fg, int sh) {
@@ -155,7 +189,7 @@ void draw_big(int x, int y, const char *s, int fg, int sh) {
 
 void draw_mini(int x, int y, const char *s, int fg) {
     for (; *s; s++, x += 4) {
-        const u8 *g = font3 + fold(*s) * 5;
+        const u8 *g = font3 + fold_up(*s) * 5;
         int r, c;
         for (r = 0; r < 5; r++)
             for (c = 0; c < 3; c++)
@@ -260,12 +294,15 @@ void bevel(int x, int y, int w, int h, int face, int light, int dark) {
 
 /* raised button: 0 off, 1 on, 2 focused */
 void draw_button(int x, int y, int w, int h, const char *label, int state) {
-    int face = state == 2 ? 13 : state == 1 ? 18 : 20;
-    fill_rect(x + 2, y + 2, w, h, 17);                 /* shadow */
-    fill_rect(x, y, w, h, 0);
-    bevel(x + 1, y + 1, w - 2, h - 2, face, state == 2 ? 19 : 1, state == 2 ? 7 : 20);
-    if (state == 2) draw_text_c(x + w / 2 + 1, y + (h - 8) / 2 + 1, label, 7, -1);
-    draw_text_c(x + w / 2, y + (h - 8) / 2, label, state == 0 ? 3 : 0, -1);
+    /* focused: red lacquer, on: cream ivory, off: dull */
+    int face = state == 2 ? C_RED : state == 1 ? C_CREAM : C_MSHADE;
+    fill_rect(x + 2, y + 2, w, h, C_DKBR);                 /* shadow */
+    fill_rect(x + 1, y, w - 2, h, C_BLACK); fill_rect(x, y + 1, w, h - 2, C_BLACK);
+    fill_rect(x + 1, y + 1, w - 2, h - 2, face);
+    fill_rect(x + 2, y + 1, w - 4, 2, state == 2 ? C_PRED : C_WHITE);
+    fill_rect(x + 2, y + h - 3, w - 4, 1, state == 2 ? C_DKRED : C_MSHADE);
+    if (state == 2) draw_text_c(x + w / 2 + 1, y + (h - 8) / 2 + 1, label, C_DKRED, -1);
+    draw_text_c(x + w / 2, y + (h - 8) / 2, label, state == 2 ? C_WHITE : state == 1 ? C_INK : C_GREY, -1);
 }
 
 /* ---------------- tiny printf ---------------- */
@@ -298,4 +335,4 @@ char *sfmt(char *buf, const char *f, ...) {
     return buf;
 }
 
-void str_upper(char *s) { for (; *s; s++) if (*s >= 'a' && *s <= 'z') *s -= 32; }
+void str_upper(char *s) { (void)s; }   /* V0.4: text keeps its normal case */

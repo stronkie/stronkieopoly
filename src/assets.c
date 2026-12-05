@@ -66,7 +66,7 @@ const unsigned short pointer_gfx[28] = {
   49152,0,40960,16384,36864,24576,34816,28672,33792,30720,33280,31744,33024,32256,32896,32512,34688,30720,41984,22528,53760,3072,2304,1536,
   1536,0,0,0,
 };
-const char *const token_names[10] = {"FLUFFY STRONKIE","BASEBALL","RC CAR","GHOST","SPACESHIP","PINBALL","BATTLESHIP","SNAKE","ROBOT","DICE"};
+const char *const token_names[10] = {"Fluffy Stronkie","Baseball","RC car","Ghost","Spaceship","Pinball","Battleship","Snake","Robot","Dice"};
 unsigned char title_planes[51200] __attribute__((section(".data.chip"),aligned(4))) = {
   255,192,135,2,223,241,56,7,0,79,255,248,194,160,0,0,240,62,127,255,7,255,255,255,224,13,255,255,128,0,0,86,31,102,17,127,255,224,228,126,
   255,255,254,2,253,225,224,7,0,76,0,255,255,255,255,255,255,255,255,254,255,255,255,255,255,255,255,255,255,255,255,246,29,102,145,127,255,240,224,255,

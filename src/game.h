@@ -4,7 +4,7 @@
 #define GAME_H
 #include "hw.h"
 
-#define VERSION "V0.3"
+#define VERSION "V0.4"
 #ifdef DEMO
 #define EDITION "DEMO"
 #else
@@ -71,7 +71,7 @@ extern Game G;
 #define CY0 4
 #define CWID 304
 #define CHT 92
-#define C_SKY 16
+#define C_SKY C_DKBR
 void square_rect(int sq, int *x, int *y, int *w, int *h);
 int camera_hit(int x, int y);
 void draw_board(void);

@@ -6,7 +6,7 @@ A Monopoly-style property trading board game set entirely in the Stronkie Univer
 
 - Target: Amiga 500, 68000, Kickstart 3.1 / Workbench 3.1, 1 MB chip RAM
 - Language: C (gcc `-m68000`) + vasm 68000 assembly, see `DESIGN.md`
-- Status: **V0.3 - released** (itch: full game 2 euro with hard drive + WHDLoad, free demo + print kit)
+- Status: **V0.4 - released** (itch: full game 2 euro with hard drive + WHDLoad, free demo + print kit)
 
 ## Files
 
@@ -40,6 +40,11 @@ Joystick: move between buttons, FIRE = press. Mouse: click buttons and board squ
 Developer mode: CTRL+ALT+D on the title screen; then F1 +500 coins, F2 fixed dice, F3 take the property you stand on, F4 win now.
 
 ## Changelog
+
+### Waiting for the Sunday itch update
+
+#### V0.4 (05-12-2026)
+- The painted look: wooden table and room, painted street cards with pictures, painted tokens on coloured stands, wooden player plaques, brass news strip, parchment windows, lacquered buttons, painted tilted board; new proportional font in normal upper/lower case.
 
 ### On itch
 

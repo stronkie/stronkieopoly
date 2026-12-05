@@ -1,6 +1,6 @@
 # Stronkie's Opoly - Design Document
 
-**Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.3 (in development), 04-12-2026
+**Stronkie Soft, 2026 - Created By Mark Stronks** - version V0.4 (released), 05-12-2026
 
 A Monopoly-style property trading board game for the Amiga 500, set entirely in the Stronkie Universe. It uses the classic mechanics everyone knows. All names, streets, cards, art and text are Stronkie Soft's own: nothing is copied from the original game's board, cards or artwork.
 
@@ -38,7 +38,8 @@ The classic loop. Roll 2 dice and move round the 40-square board. Buy streets, s
 
 - **Title screen:** the Stronkie's Opoly banner (Mark's picture), "PRESS FIRE TO START", then a menu: Start Game, Load Game, Fast Mode, 30 Min Timer, Music, Sound FX, Quit to Workbench. The Stronkie Soft logo, "Created By Mark Stronks, Stronkie Soft", (C) 2026 and the version are always shown.
 - **Player setup:** type and token for each of the 4 seats.
-- **Game screen (V0.3):** three bands.
+- **The painted look (V0.4):** all game graphics are painted by tools/gen_paint.py at 4x (soft light, shadows, wood, paper, metal), scaled to Amiga size and reduced to one 32-colour palette (16 fixed colours for the street groups, players and text, 16 chosen from the art). The code uses colour names from the generated src/palette.h. Text uses a proportional 8 pixel font with lower case.
+- **Game screen (V0.3 layout):** three bands.
   - **View (y 0-185):** a "camera" over a strip of big 64x80 street tiles (full name, picture, price, owner band, houses/hotel) that scrolls with the token whose turn it is, under a copper-gradient sky. Tokens are drawn 2x on the lane above the tiles and hop square by square with a shadow. B or the BOARD button switches to the tilted overview of the whole board (tokens as sprites, owner dots, houses), any key returns. Popups (turn menu 60 px, cards / property cards / manage / trade / auction 92 px, winner 178 px) sit over the sky so the tiles stay visible.
   - **Ticker (y 186-195):** a typewriter news line (CPU actions, dice, cards), plus the round or the timer.
   - **HUD (y 196-255):** four 80x60 panels: 2x token face, name, coins that count up/down, type, jail/skip/free cards and a 28-square ownership strip.

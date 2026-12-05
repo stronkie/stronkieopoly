@@ -4,7 +4,7 @@
    give the machine back for a moment to save to floppy and quits cleanly. */
 #include "hw.h"
 #include "assets.h"
-#include "boardgfx.h"
+#include "paintgfx.h"
 
 /* OS stubs (crt0.s) */
 void *OpenLibrary(const char *name, long ver);
@@ -101,26 +101,13 @@ static u16 *cop_common(u16 *c, int np, u8 **planes, u16 **sprp, u16 **colp, cons
     }
     *colp = c;
     for (i = 0; i < 32; i++) { *c++ = 0x180 + i * 2; *c++ = pal[i]; }
-    if (cop_sky) {
-        u16 last = 0xffff;
-        for (i = 0; i < 256; i++) {
-            int v = 0x2c + i;
-            u16 col = sky_col(i);
-            if (i == 0) { pal = pal; }
-            if (col == last && i != 0) continue;
-            if (v == 0x100) { *c++ = 0xffdf; *c++ = 0xfffe; }
-            if (v > 0xff && last != 0xffff && ((0x2c + i - 1) <= 0xff)) { *c++ = 0xffdf; *c++ = 0xfffe; }
-            *c++ = ((v & 0xff) << 8) | 0x07; *c++ = 0xfffe;
-            *c++ = 0x1a0; *c++ = col;
-            if (i == 186) {   /* the ticker + HUD always come from the front screen */
-                int k;
-                for (k = 0; k < np; k++) {
-                    u32 a = (u32)planes[k] + 186 * 40;
-                    *c++ = 0xe0 + k * 4; *c++ = a >> 16;
-                    *c++ = 0xe2 + k * 4; *c++ = a & 0xffff;
-                }
-            }
-            last = col;
+    if (cop_sky) {   /* the ticker + HUD always come from the front screen (line 186) */
+        int k;
+        *c++ = (((0x2c + 186) & 0xff) << 8) | 0x07; *c++ = 0xfffe;
+        for (k = 0; k < np; k++) {
+            u32 a = (u32)planes[k] + 186 * 40;
+            *c++ = 0xe0 + k * 4; *c++ = a >> 16;
+            *c++ = 0xe2 + k * 4; *c++ = a & 0xffff;
         }
     }
     *c++ = 0xffff; *c++ = 0xfffe;

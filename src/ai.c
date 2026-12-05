@@ -97,8 +97,8 @@ void ai_manage(int p) {
     }
     if (built || unm) {
         draw_player_box(p);
-        if (built) { sfx(FX_BUILD); sfmt(t, "%s BUILDS %d HOUSE%s.", player_name[p], built, built > 1 ? "S" : ""); }
-        else sfmt(t, "%s PAYS OFF %d MORTGAGE%s.", player_name[p], unm, unm > 1 ? "S" : "");
+        if (built) { sfx(FX_BUILD); sfmt(t, "%s builds %d house%s.", player_name[p], built, built > 1 ? "S" : ""); }
+        else sfmt(t, "%s pays off %d mortgage%s.", player_name[p], unm, unm > 1 ? "S" : "");
         ui_message(t, 0);
     }
 }
@@ -125,7 +125,7 @@ void ai_raise(int p, long need) {
     }
     if (done) {
         draw_player_box(p);
-        sfmt(t, "%s SELLS AND MORTGAGES TO RAISE CASH.", player_name[p]);
+        sfmt(t, "%s sells and mortgages to raise cash.", player_name[p]);
         ui_message(t, 0);
     }
 }
@@ -179,7 +179,7 @@ void ai_try_trade(int p) {
                 G.pl[p].last_offer_round = G.round;
                 {
                     char t[64];
-                    sfmt(t, "%s WANTS TO TRADE WITH %s.", player_name[p], player_name[o]);
+                    sfmt(t, "%s wants to trade with %s.", player_name[p], player_name[o]);
                     ui_message(t, 0);
                 }
                 trade_offer_to(p, o, 0, 1UL << own_idx[i], offer);

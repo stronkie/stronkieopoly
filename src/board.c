@@ -59,7 +59,8 @@ char player_name[4][10];
                               or the tilted BOARD overview
                  y 186..195  the ticker line (messages, round, timer)
                  y 196..255  the HUD: one panel per player (face, coins, what they own) */
-#include "v3gfx.h"
+#include "paintgfx.h"
+static void bg_rows(int y0, int h);
 #include "sound.h"
 #include "assets.h"
 
@@ -68,8 +69,8 @@ static int cam_px = 32;        /* board pixel at the centre of the screen (64 pe
 static u8 popup_on;
 static u8 tokmask[10][3][TOKEN_H * 2][4];
 static long shown_money[4];
-static char tick_txt[44];
-static short tick_len, tick_shown;
+static char tick_txt[48];
+static short tick_len, tick_shown, tick_x = 4;
 static s8 hop_p = -1;
 static short hop_x, hop_y;
 static u8 dice_shown;
@@ -118,22 +119,19 @@ void cookie_put(u8 *dst, const u8 *mask, const u8 *data, long rows, long np, lon
 static u8 tk_cache[12][6][TOKEN_H * 2][TKW] __attribute__((aligned(4)));
 static short tk_tok[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
 static s8 tk_col[8], tk_sh[8];
+/* the painted tokens (tok_img: mask + 5 planes, 6 bytes x 28 rows), shifted and cached */
 static int token_cookie(int t, int body, int sh) {
     int i, r, b, p, slot;
     static u8 next;
-    for (i = 0; i < 8; i++) if (tk_tok[i] == t && tk_col[i] == body && tk_sh[i] == sh) return i;
+    const u8 *src = tok_img + (long)t * TOK_BYTES;
+    (void)body;
+    for (i = 0; i < 8; i++) if (tk_tok[i] == t && tk_sh[i] == sh) return i;
     slot = next; next = (next + 1) & 7;
-    tk_tok[slot] = t; tk_col[slot] = body; tk_sh[slot] = sh;
-    init_tokens();
-    for (r = 0; r < TOKEN_H * 2; r++) {
-        u8 pm[6][TKW];
-        for (b = 0; b < TKW; b++) {
-            u8 m0 = b < 4 ? tokmask[t][0][r][b] : 0, m1 = b < 4 ? tokmask[t][1][r][b] : 0, m2 = b < 4 ? tokmask[t][2][r][b] : 0;
-            pm[0][b] = m0 | m1 | m2;
-            for (p = 0; p < 5; p++) pm[1 + p][b] = ((body >> p) & 1 ? m2 : 0) | ((C_WHITE >> p) & 1 ? m1 : 0);
-        }
-        for (p = 0; p < 6; p++) for (b = 0; b < TKW; b++)
-            tk_cache[slot][p][r][b] = (pm[p][b] >> sh) | (b && sh ? (u8)(pm[p][b - 1] << (8 - sh)) : 0);
+    tk_tok[slot] = t; tk_col[slot] = 0; tk_sh[slot] = sh;
+    for (p = 0; p < 6; p++) for (r = 0; r < TOKEN_H * 2; r++) {
+        const u8 *row = src + (p * 28 + r) * 6;
+        for (b = 0; b < TKW; b++)
+            tk_cache[slot][p][r][b] = (row[b] >> sh) | (b && sh ? (u8)(row[b - 1] << (8 - sh)) : 0);
     }
     return slot;
 }
@@ -206,12 +204,12 @@ static void tile_overlay(int sq, int sx) {
     int i, o = G.owner[sq];
     if (o >= 0) {
         int c = G.mortg[sq] ? C_GREY : player_col[o];
-        int x0 = sx + 1 > 0 ? sx + 1 : 0, x1 = sx + TILE_W - 1 < SCR_W ? sx + TILE_W - 1 : SCR_W;
+        int x0 = sx + 6 > 0 ? sx + 6 : 0, x1 = sx + TILE_W - 6 < SCR_W ? sx + TILE_W - 6 : SCR_W;
         if (x1 > x0) {
-            fill_rect(x0, STRIP_Y + TILE_H - 6, x1 - x0, 5, C_BLACK);
-            fill_rect(x0, STRIP_Y + TILE_H - 5, x1 - x0, 3, c);
+            fill_rect(x0, STRIP_Y + 71, x1 - x0, 4, C_BLACK);
+            fill_rect(x0, STRIP_Y + 72, x1 - x0, 2, c);
         }
-        if (G.mortg[sq] && sx + 10 >= 0 && sx + 54 <= SCR_W) { fill_rect(sx + 10, STRIP_Y + 46, 44, 9, C_BLACK); draw_mini(sx + 13, STRIP_Y + 48, "MORTGAGE", C_WHITE); }
+        if (G.mortg[sq] && sx + 10 >= 0 && sx + 54 <= SCR_W) { fill_rect(sx + 10, STRIP_Y + 46, 44, 9, C_BLACK); draw_mini(sx + 13, STRIP_Y + 48, "Mortgage", C_WHITE); }
     }
     if (s->type == SQ_PROP && G.houses[sq]) {
         int n = G.houses[sq];
@@ -225,7 +223,7 @@ static void tile_overlay(int sq, int sx) {
         } else for (i = 0; i < n; i++) {
             int hx = sx + 4 + i * 15;
             if (hx < 0 || hx + 12 > SCR_W) continue;
-            fill_rect(hx + 1, STRIP_Y + 5, 10, 7, C_BLACK); fill_rect(hx + 2, STRIP_Y + 6, 8, 5, C_PRED);
+            fill_rect(hx + 1, STRIP_Y + 5, 10, 7, C_BLACK); fill_rect(hx + 2, STRIP_Y + 6, 8, 5, C_RED);
             fill_rect(hx + 3, STRIP_Y + 3, 6, 2, C_BLACK); fill_rect(hx + 5, STRIP_Y + 1, 2, 2, C_BLACK);
             fill_rect(hx + 4, STRIP_Y + 4, 4, 1, C_DKRED); fill_rect(hx + 5, STRIP_Y + 8, 2, 3, C_DKRED);
         }
@@ -247,17 +245,32 @@ static void draw_tiles(void) {
         if (sx <= -TILE_W || sx >= SCR_W) continue;
         tile_overlay(sq, sx);
         if (sq == sel_sq && sx >= 0 && sx + TILE_W <= SCR_W) {
-            frame_rect(sx, STRIP_Y, TILE_W, TILE_H, C_GOLD); frame_rect(sx + 1, STRIP_Y + 1, TILE_W - 2, TILE_H - 2, C_PYEL);
+            frame_rect(sx + 2, STRIP_Y + 3, TILE_W - 4, TILE_H - 6, C_GOLD); frame_rect(sx + 3, STRIP_Y + 4, TILE_W - 6, TILE_H - 8, C_PYEL);
         }
     }
-    /* the table edge under the tiles */
-    fill_rect(0, STRIP_Y + TILE_H, SCR_W, VIEW_H - STRIP_Y - TILE_H, C_DKBR);
-    fill_rect(0, STRIP_Y + TILE_H, SCR_W, 1, C_BLACK);
+    /* the table under the board edge */
+    bg_rows(STRIP_Y + TILE_H, VIEW_H - STRIP_Y - TILE_H);
 }
 
+/* copy rows of the painted room/table background */
+static void bg_rows(int y0, int h) {
+    int p;
+    if (h <= 0) return;
+    for (p = 0; p < 5; p++) fast_copy40(bg_img + (long)p * 40 * BG_H + y0 * 40, surf->pl[p] + y0 * 40, 40, h);
+}
+/* a token's base in the player's colour (a flat ellipse) */
+static void token_base(int cx, int y, int col) {
+    static const u8 wd[6] = { 14, 22, 26, 26, 22, 14 };
+    int r;
+    for (r = 0; r < 6; r++) {
+        fill_rect(cx - wd[r] / 2 - 1, y + r, wd[r] + 2, 1, C_BLACK);
+        if (r > 0 && r < 5) fill_rect(cx - wd[r] / 2, y + r, wd[r], 1, col);
+    }
+    fill_rect(cx - 6, y + 1, 12, 1, C_WHITE);
+}
 static void draw_lane(void) {
     int p, i = 0, n = 0, pass, top = popup_on ? CY0 + popup_h + 4 : LANE_Y;
-    if (top < STRIP_Y) fill_rect(0, top, SCR_W, STRIP_Y - top, C_SKY);
+    if (top < STRIP_Y) bg_rows(top, STRIP_Y - top);
     if (top > STRIP_Y - 1 - TOKEN_H * 2 - 4) return;
     (void)i; (void)n;
     for (pass = 0; pass < 2; pass++) for (p = 0; p < 4; p++) {
@@ -271,24 +284,19 @@ static void draw_lane(void) {
         if (sx < -40) continue;
         sx += cnt == 1 ? 16 : ox[slot];
         if (sx < 0 || sx > SCR_W - 32) continue;
-        if (!oy[slot]) fill_rect(sx + 6, STRIP_Y - 1, 20, 2, C_DKBR);              /* shadow */
-        draw_token2x(sx, STRIP_Y - 1 - TOKEN_H * 2 + oy[slot], G.pl[p].token, player_col[p]);
+        token_base(sx + 16, STRIP_Y - 7 + oy[slot], player_col[p]);
+        draw_token2x(sx, STRIP_Y - 3 - TOKEN_H * 2 + oy[slot], G.pl[p].token, player_col[p]);
     }
     if (hop_p >= 0) {
         int sh = 20 - (STRIP_Y - 1 - TOKEN_H * 2 - hop_y) / 3;
         if (sh < 8) sh = 8;
-        fill_rect(hop_x + 16 - sh / 2, STRIP_Y - 1, sh, 2, C_DKBR);
+        fill_rect(hop_x + 16 - sh / 2, STRIP_Y - 3, sh, 2, C_DKBR);
+        token_base(hop_x + 16, hop_y + TOKEN_H * 2 - 4, player_col[hop_p]);
         draw_token2x(hop_x, hop_y, G.pl[hop_p].token, player_col[hop_p]);
     }
 }
 
-static void draw_sky(void) {
-    fill_rect(0, 0, SCR_W, LANE_Y, C_SKY);
-    if (!popup_on) {
-        int i;
-        for (i = 0; i < 18; i++) put_pixel((i * 73 + 17) % 320, (i * 37 + 5) % (LANE_Y - 4), (i & 3) ? C_CREAM : C_PYEL);
-    }
-}
+static void draw_sky(void) { bg_rows(0, LANE_Y); }
 
 /* ---- double buffered animation of the view (front = scr_game, back = scr_back) ---- */
 static u8 showing_back;
@@ -376,21 +384,25 @@ void camera_hop(int p, int from) {
 }
 
 /* the tilted board */
+static void pawn(int x, int y, int col) {
+    fill_rect(x - 3, y - 9, 7, 7, C_BLACK); fill_rect(x - 2, y - 8, 5, 5, col); put_pixel(x - 1, y - 7, C_WHITE);
+    fill_rect(x - 2, y - 3, 5, 3, C_BLACK); fill_rect(x - 1, y - 3, 3, 2, col);
+    fill_rect(x - 4, y, 9, 2, C_BLACK); fill_rect(x - 3, y, 7, 1, col);
+}
 static void overview_render(void) {
     int sq, p;
     copy_img(over_img, OVER_W, OVER_H, 0, 0, 0, 0, OVER_W, OVER_H);
-    fill_rect(0, OVER_H, SCR_W, VIEW_H - OVER_H, C_SKY);
+    bg_rows(OVER_H, VIEW_H - OVER_H);
     for (sq = 0; sq < 40; sq++) if (G.owner[sq] >= 0) {
         int x = over_pos[sq * 2], y = over_pos[sq * 2 + 1], i;
-        fill_rect(x - 4, y + 2, 9, 5, C_BLACK);
-        fill_rect(x - 3, y + 3, 7, 3, G.mortg[sq] ? C_GREY : player_col[G.owner[sq]]);
-        for (i = 0; i < G.houses[sq] && i < 4; i++) fill_rect(x - 4 + i * 2, y - 2, 2, 3, C_PRED);
-        if (G.houses[sq] == 5) fill_rect(x - 3, y - 2, 7, 3, C_GREEN);
+        fill_rect(x - 4, y + 3, 9, 4, C_BLACK);
+        fill_rect(x - 3, y + 4, 7, 2, G.mortg[sq] ? C_GREY : player_col[G.owner[sq]]);
+        for (i = 0; i < G.houses[sq] && i < 4; i++) fill_rect(x - 4 + i * 2, y - 1, 2, 3, C_RED);
+        if (G.houses[sq] == 5) fill_rect(x - 3, y - 1, 7, 3, C_GREEN);
     }
     for (p = 0; p < 4; p++) {
-        if (G.pl[p].type == PT_NONE || G.pl[p].bankrupt) { token_hide(p); continue; }
-        sprite_set_token(token_sprite(p), G.pl[p].token);
-        sprite_pos(token_sprite(p), over_pos[G.pl[p].pos * 2] - 6 + ((p & 1) ? 4 : -4), over_pos[G.pl[p].pos * 2 + 1] - 12 + ((p & 2) ? 3 : -3));
+        if (G.pl[p].type == PT_NONE || G.pl[p].bankrupt) continue;
+        pawn(over_pos[G.pl[p].pos * 2] + ((p & 1) ? 4 : -4), over_pos[G.pl[p].pos * 2 + 1] + ((p & 2) ? 2 : -2), player_col[p]);
     }
 }
 /* B key / BOARD button: a look at the whole tilted board, then back to what was there */
@@ -401,7 +413,7 @@ void view_peek(void) {
     for (pl = 0; pl < 5; pl++) memcpy(peek_buf[pl], surf->pl[pl], VIEW_H * 40);
     view_mode = 1;
     overview_render();
-    draw_mini(4, 178, "B / FIRE: BACK", C_CREAM);
+    draw_mini(4, 178, "B / FIRE: Back", C_CREAM);
     flush_input();
     for (;;) {
         int k;
@@ -429,9 +441,8 @@ void popup_open(int h) {
     if (popup_on && h < popup_h) { popup_on = 0; draw_lane(); }
     popup_on = 1; popup_h = h;
     fill_rect(CX0 + 3, CY0 + 3, CWID, h, C_DKBR);
-    fill_rect(CX0, CY0, CWID, h, C_BLACK);
-    bevel(CX0 + 1, CY0 + 1, CWID - 2, h - 2, C_CREAM, C_WHITE, C_MSHADE);
-    frame_rect(CX0 + 2, CY0 + 2, CWID - 4, h - 4, C_GOLD);
+    copy_img(parch_img, 320, PARCH_H, CX0, 0, CX0, CY0, CWID, h - 4);
+    copy_img(parch_img, 320, PARCH_H, CX0, PARCH_H - 4, CX0, CY0 + h - 4, CWID, 4);
 }
 void popup_close(void) {
     if (!popup_on) return;
@@ -448,7 +459,7 @@ static void render_dice(void) {
     static const u8 bnc[14] = { 40, 26, 12, 0, 8, 12, 8, 0, 4, 6, 4, 0, 0, 0 };
     bounce = bnc[f];
     y = 62 - bounce;
-    fill_rect(0, 12, SCR_W, LANE_Y - 12, C_SKY);
+    bg_rows(12, LANE_Y - 12);
     draw_lane();
     fill_rect(x + 4, 89, 20, 2, C_DKBR); fill_rect(x + 36, 89, 20, 2, C_DKBR);   /* shadows */
     die_at(x, y, f < 12 ? 1 + rndn(6) : dz_a, 1);
@@ -459,7 +470,7 @@ void dice_roll_anim(int a, int b) {
     popup_close();
     if (view_mode) view_toggle();
     dz_a = a; dz_b = b;
-    fill_rect(0, 0, SCR_W, LANE_Y, C_SKY);
+    bg_rows(0, LANE_Y);
     anim_begin();
     for (f = 0; f < 14; f++) { dz_f = f; anim_frame(render_dice); }
     for (f = 0; f < 12; f++) wait_frame();
@@ -469,7 +480,7 @@ void dice_roll_anim(int a, int b) {
     draw_sky(); draw_lane();
     {
         char t[40];
-        sfmt(t, "%s ROLLS %d + %d = %d%s", player_name[G.cur], a, b, a + b, a == b ? "  DOUBLES!" : "");
+        sfmt(t, "%s rolls %d + %d = %d%s", player_name[G.cur], a, b, a + b, a == b ? "  Doubles!" : "");
         ticker(t);
     }
 }
@@ -518,27 +529,28 @@ void house_pop(int sq) {
 /* ---------------- ticker + HUD ---------------- */
 void ticker(const char *s) {
     int n = 0;
-    while (s[n] && n < (dev_mode ? 34 : 36)) { tick_txt[n] = s[n]; n++; }
+    while (s[n] && n < 43) { tick_txt[n] = s[n]; n++; }
     tick_txt[n] = 0;
+    while (n > 0 && text_w(tick_txt) > (dev_mode ? 274 : 288)) tick_txt[--n] = 0;
     str_upper(tick_txt);
-    tick_len = n; tick_shown = 0;
-    if (surf == &scr_game) fill_rect(0, TICK_Y, 296, 10, C_SKY);
+    tick_len = n; tick_shown = 0; tick_x = 4;
+    if (surf == &scr_game) copy_img(hud_img, 320, HUDIMG_H, 0, 0, 0, TICK_Y, 296, 10);
 }
 void draw_timer(void) {
     char b[16];
     if (surf != &scr_game) return;
-    fill_rect(296, TICK_Y, 24, 10, C_SKY);
+    copy_img(hud_img, 320, HUDIMG_H, 296, 0, 296, TICK_Y, 24, 10);
     if (G.timer_on) {
         long s = G.timer_frames / 50;
         if (s < 0) s = 0;
-        fill_rect(258, TICK_Y, 62, 10, C_SKY);
+        copy_img(hud_img, 320, HUDIMG_H, 256, 0, 256, TICK_Y, 64, 10);
         sfmt(b, "%d:%c%c", (int)(s / 60), '0' + (int)(s % 60) / 10, '0' + (int)(s % 60) % 10);
-        draw_text(318 - strlen(b) * 8, TICK_Y + 1, b, s < 120 ? C_PRED : C_GOLD, -1);
+        draw_text(318 - text_w(b), TICK_Y + 1, b, s < 120 ? C_DKRED : C_INK, -1);
     } else {
         sfmt(b, "R%d", G.round);
-        draw_mini(318 - strlen(b) * 4, TICK_Y + 3, b, C_CREAM);
+        draw_mini(318 - strlen(b) * 4, TICK_Y + 3, b, C_INK);
     }
-    if (dev_mode) draw_mini(282, TICK_Y + 3, "DEV", C_PRED);
+    if (dev_mode) draw_mini(282, TICK_Y + 3, "DEV", C_DKRED);
 }
 
 /* the player panels are drawn in the (never shown) HUD part of the back screen and then
@@ -552,12 +564,12 @@ static void hud_out(Surface *o, int y0, int h) {
 static void money_raw(int p) {
     char b[12];
     int x = p * 80, y = HUD_Y;
-    fill_rect(x + 46, y + 15, 32, 9, C_SLATE);
+    copy_img(hud_img, 320, HUDIMG_H, x + 36, 10 + 15, x + 36, y + 15, 42, 10);
     sfmt(b, "%l", shown_money[p]);
-    draw_text(x + 47, y + 16, b, C_BLACK, -1);
-    draw_text(x + 46, y + 15, b, G.pl[p].money < 0 ? C_PRED : C_WHITE, -1);
+    draw_text(x + 38, y + 17, b, C_BLACK, -1);
+    draw_text(x + 37, y + 16, b, G.pl[p].money < 0 ? C_PRED : C_GOLD, -1);
 }
-static void money_text(int p) { Surface *o = hud_in(); money_raw(p); hud_out(o, HUD_Y + 15, 10); }
+static void money_text(int p) { Surface *o = hud_in(); money_raw(p); hud_out(o, HUD_Y + 15, 11); }
 
 extern const s8 own_idx[40];
 extern const u8 own_sq[28];
@@ -570,30 +582,32 @@ void draw_player_box(int p) {
     hud_out(o, HUD_Y, 60);
 }
 static void box_raw(int p) {
-    int x = p * 80, y = HUD_Y, i;
+    static const u8 span[25] = { 5, 7, 9, 10, 10, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11, 11, 10, 10, 9, 7, 5 };
+    int x = p * 80, y = HUD_Y, i, r, cx = x + 19, cy = y + 20;
     Player *pl = &G.pl[p];
-    fill_rect(x, y, 80, 60, C_BLACK);
-    if (pl->type == PT_NONE) { dither_rect(x + 1, y + 1, 78, 58, C_DSLATE, C_SLATE); return; }
-    bevel(x + 1, y + 1, 78, 58, C_SLATE, 3, C_DSLATE);
-    if (p == G.cur && in_game) { frame_rect(x, y, 80, 60, C_GOLD); frame_rect(x + 1, y + 1, 78, 58, C_PYEL); }
-    /* face */
-    fill_rect(x + 4, y + 4, 36, 32, C_BLACK);
-    bevel(x + 5, y + 5, 34, 30, C_DSLATE, player_col[p], C_BLACK);
-    draw_token2x(x + 6, y + 6, pl->token, player_col[p]);
-    draw_text_shadow(x + 44, y + 4, player_name[p], C_WHITE, C_BLACK);
-    if (pl->bankrupt) { draw_text_shadow(x + 44, y + 16, "BUST", C_PRED, C_BLACK); return; }
-    fill_rect(x + 43, y + 15, 2, 9, C_SLATE);
+    copy_img(hud_img, 320, HUDIMG_H, x, 10, x, y, 80, 60);
+    if (pl->type == PT_NONE) { draw_mini(x + 36, y + 10, "Free seat", C_CREAM); return; }
+    if (p == G.cur && in_game) { frame_rect(x + 1, y + 1, 78, 58, C_GOLD); frame_rect(x + 2, y + 2, 76, 56, C_PYEL); }
+    /* the medallion in the player's colour with the token */
+    for (r = 0; r < 25; r++) fill_rect(cx - span[r], cy - 12 + r, span[r] * 2, 1, r < 4 ? C_WHITE : player_col[p]);
+    for (r = 4; r < 25; r++) if (r > 14) fill_rect(cx - span[r], cy - 12 + r, span[r] * 2, 1, player_col[p] == C_YELLOW ? C_ORANGE : C_DKBR);
+    for (r = 4; r < 15; r++) fill_rect(cx - span[r], cy - 12 + r, span[r] * 2, 1, player_col[p]);
+    draw_token2x(x + 3, y + 4, pl->token, player_col[p]);
+    if (strlen(player_name[p]) <= 5) draw_text_shadow(x + 37, y + 5, player_name[p], C_CREAM, C_BLACK);
+    else { draw_mini(x + 38, y + 8, player_name[p], C_BLACK); draw_mini(x + 37, y + 7, player_name[p], C_CREAM); }
+    if (pl->bankrupt) { draw_text_shadow(x + 37, y + 16, "Bust", C_PRED, C_BLACK); return; }
     money_raw(p);
-    draw_mini(x + 44, y + 27, pl->type == PT_HUMAN ? "HUMAN" : pl->type == PT_EASY ? "CPU EASY" : "CPU NORM", C_CREAM);
-    if (pl->in_jail) draw_mini(x + 4, y + 39, "JAIL", C_ORANGE);
-    else if (pl->skip_turn) draw_mini(x + 4, y + 39, "SKIP", C_ORANGE);
-    if (pl->jail_cards) { char b[8]; sfmt(b, "FREE%d", pl->jail_cards); draw_mini(x + 56, y + 39, b, C_GOLD); }
-    /* what they own: 28 little squares in the colour of each street */
+    draw_mini(x + 38, y + 29, pl->type == PT_HUMAN ? "Human" : pl->type == PT_EASY ? "CPU easy" : "CPU norm", C_BLACK);
+    draw_mini(x + 37, y + 28, pl->type == PT_HUMAN ? "Human" : pl->type == PT_EASY ? "CPU easy" : "CPU norm", C_CREAM);
+    if (pl->in_jail) draw_mini(x + 37, y + 36, "In Jail", C_ORANGE);
+    else if (pl->skip_turn) draw_mini(x + 37, y + 36, "Skip", C_ORANGE);
+    if (pl->jail_cards) { char b[8]; sfmt(b, "Free%d", pl->jail_cards); draw_mini(x + 58, y + 36, b, C_GOLD); }
+    /* what they own: 28 little cards in the colour of each street */
     for (i = 0; i < 28; i++) {
-        int sq = own_sq[i], cx = x + 5 + (i % 14) * 5, cy = y + 46 + (i / 14) * 6;
+        int sq = own_sq[i], qx = x + 6 + (i % 14) * 5, qy = y + 44 + (i / 14) * 6;
         int g = board[sq].group, c = g < 8 ? group_col[g] : (g == G_STATION ? C_BLACK : C_GREY);
-        if (G.owner[sq] == p) { fill_rect(cx, cy, 4, 5, c); if (G.mortg[sq]) put_pixel(cx + 1, cy + 2, C_WHITE); }
-        else { fill_rect(cx, cy, 4, 5, C_DSLATE); put_pixel(cx + 1, cy + 2, c); }
+        if (G.owner[sq] == p) { fill_rect(qx, qy, 4, 5, C_CREAM); fill_rect(qx, qy, 4, 2, c); if (G.mortg[sq]) put_pixel(qx + 1, qy + 3, C_RED); }
+        else { fill_rect(qx, qy, 4, 5, C_DKBR); put_pixel(qx + 1, qy + 1, c); }
     }
 }
 
@@ -605,8 +619,8 @@ void draw_panel(void) {
         for (p = 0; p < 4; p++) { shown_money[p] = G.pl[p].money; box_raw(p); }
         hud_out(o, HUD_Y, 60);
     }
-    fill_rect(0, TICK_Y, SCR_W, 10, C_SKY);
-    tick_shown = 0;
+    copy_img(hud_img, 320, HUDIMG_H, 0, 0, 0, TICK_Y, SCR_W, 10);
+    tick_shown = 0; tick_x = 4;
     draw_timer();
 }
 
@@ -622,7 +636,7 @@ void hud_tick(void) {
     if (tick_shown < tick_len) {
         int k;
         for (k = 0; k < 2 && tick_shown < tick_len; k++, tick_shown++)
-            draw_char(4 + tick_shown * 8, TICK_Y + 1, tick_txt[tick_shown], C_GOLD, -1);
+            { char one[2]; one[0] = tick_txt[tick_shown]; one[1] = 0; draw_text(tick_x, TICK_Y + 1, one, C_INK, -1); tick_x += text_w(one) + 1; }
     }
 }
 
