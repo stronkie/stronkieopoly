@@ -12,10 +12,10 @@ A Monopoly-style property trading board game set entirely in the Stronkie Univer
 
 | File | |
 |---|---|
-| `release/StronkieOpoly_V0.3.adf` | full game floppy (boot intro, hard disk installer) |
+| `release/StronkieOpoly_V0.4.adf` | full game floppy (boot intro, hard disk installer) |
 | `release/StronkieOpoly_Demo.adf` | free demo (2 seats, 15 rounds) |
-| `release/StronkieOpoly_V0.3_harddrive.zip` | drawer for a hard disk / CF card |
-| `release/StronkieOpoly_V0.3_WHDLoad.zip` | WHDLoad version |
+| `release/StronkieOpoly_V0.4_harddrive.zip` | drawer for a hard disk / CF card |
+| `release/StronkieOpoly_V0.4_WHDLoad.zip` | WHDLoad version |
 | `print/` | manual (A5), box (A3), disk labels (A4) |
 | `DESIGN.md` | full design document: rules, board, cards, AI, code structure, test plan |
 
@@ -30,7 +30,7 @@ sh tools/build.sh                           # build/SOpoly, build/SOpolyDemo
 vasmm68k_mot -m68000 -Fhunkexe -kick1hunks -nosym -o build/Install src/install.s
 vasmm68k_mot -m68000 -Fhunkexe -nosym -o build/StronkieOpoly.slave src/whdload.s
 python3 tools/make_release.py 0.3           # floppies (no intro), HD zip, WHDLoad zip
-python3 $AMIGA_TK/tools/add_intro.py build/StronkieOpoly_V0.3_nointro.adf build/StronkieOpoly_V0.3.adf
+python3 $AMIGA_TK/tools/add_intro.py build/StronkieOpoly_V0.4_nointro.adf build/StronkieOpoly_V0.4.adf
 python3 tools/make_print.py 0.3
 ```
 
@@ -41,12 +41,10 @@ Developer mode: CTRL+ALT+D on the title screen; then F1 +500 coins, F2 fixed dic
 
 ## Changelog
 
-### Waiting for the Sunday itch update
+### On itch
 
 #### V0.4 (05-12-2026)
 - The painted look: wooden table and room, painted street cards with pictures, painted tokens on coloured stands, wooden player plaques, brass news strip, parchment windows, lacquered buttons, painted tilted board; new proportional font in normal upper/lower case.
-
-### On itch
 
 #### V0.3 (04-12-2026)
 - All new look: camera view of big street tiles following the tokens, tilted board overview (B / BOARD), picture cards, tumbling dice, hopping 2x tokens, flying coins, house drop, card flip, news ticker, new player panels (faces, counting coins, ownership strip), copper sky; double-buffered animation and 68000 asm drawing routines; WHDLoad 768 KB. Renamed to Stronkie's Opoly (new sign on the title screen and the board).
